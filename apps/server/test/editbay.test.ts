@@ -17,6 +17,7 @@ import {
   hookEndTime,
   keyTerms,
   pacedSpan,
+  plainDescription,
   screenWords,
   thumbnailSource,
 } from "../src/studio/editbay";
@@ -333,11 +334,11 @@ describe("edit bay", { timeout: 30_000 }, () => {
     expect(renders[0]).toContain('class="clip cap"');
     expect(renders[0]).toContain('id="progress"');
     expect(v?.disclosure.syntheticMedia).toBe(true);
-    expect(v?.description).toContain(
-      "Sources:\nBall lightning: https://en.wikipedia.org/wiki/Ball_lightning",
-    );
-    expect(v?.description).toContain("NASA does not endorse this video.");
-    expect(v?.description).toMatch(/Narration: AI voice\.$/);
+    // The description is the script's own: no research links, no credits a licence doesn't ask
+    // for (NASA's is on screen), no "Narration: AI voice." line (the AI labels are settings).
+    expect(v?.description).not.toContain("Sources:");
+    expect(v?.description).not.toContain("NASA");
+    expect(v?.description).not.toMatch(/Narration/);
     const meta = JSON.parse(fs.readFileSync(v?.metadata ?? "", "utf8"));
     expect(meta.youtube.containsSyntheticMedia).toBe(true);
     expect(meta.tiktok.isAigc).toBe(true);
@@ -479,6 +480,16 @@ describe("shot queries and stats", () => {
     expect(keyTerms("As of January 2021, 31 confirmed magnetars have been found.")).toBe(
       "confirmed magnetars found",
     );
+  });
+
+  it("takes the old 'Narration: AI voice.' line out of a description", () => {
+    expect(plainDescription("Venus spins backwards. Narration: AI voice.")).toBe(
+      "Venus spins backwards.",
+    );
+    expect(plainDescription("Line one.\n\nNarration: AI voice.\n\nChapters")).toBe(
+      "Line one.\n\nChapters",
+    );
+    expect(plainDescription("Nothing to remove.")).toBe("Nothing to remove.");
   });
 
   it("times the hook from its words and keeps its screen words short", () => {

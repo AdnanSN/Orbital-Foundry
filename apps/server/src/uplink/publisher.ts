@@ -805,7 +805,7 @@ export class UplinkPublisher {
         synthetic: meta.youtube?.containsSyntheticMedia ?? v.disclosure.syntheticMedia,
       },
       instagram: {
-        caption: meta.instagram?.caption ?? `${v.title}\n\n${hashtags(8)}\n\nNarration: AI voice.`,
+        caption: meta.instagram?.caption ?? `${v.title}\n\n${hashtags(8)}`,
         ai: (meta.instagram?.isAiGenerated ?? false) || aiLabel,
       },
       tiktok: {

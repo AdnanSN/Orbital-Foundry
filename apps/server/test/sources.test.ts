@@ -230,24 +230,28 @@ describe("asset library", () => {
     expect(library.get("mid")).not.toBeNull();
   });
 
-  it("writes credits grouped by what each licence asks", () => {
+  it("credits only what a licence requires", () => {
     const base = { kind: "image" as const, tags: [], path: "x", uses: 0, createdAt: "" };
+    const openverse = (id: string, licence: string, credit: string) => ({
+      ...base,
+      id,
+      source: "openverse",
+      licence,
+      credit,
+      title: "Observatory",
+      url: "https://flickr.test/b",
+    });
     const text = creditsText([
       { ...base, id: "1", source: "pixabay", licence: "P", credit: "" },
       { ...base, id: "2", source: "nasa", licence: "N", credit: "NASA/JPL-Caltech" },
-      {
-        ...base,
-        id: "3",
-        source: "openverse",
-        licence: "CC BY 4.0",
-        credit: "by Bo, CC BY 4.0",
-        title: "Observatory",
-        url: "https://flickr.test/b",
-      },
+      openverse("3", "CC BY 4.0", "by Bo, CC BY 4.0"),
+      openverse("4", "CC0", ""),
     ]);
-    expect(text).toContain("Pixabay");
-    expect(text).toContain("NASA/JPL-Caltech. NASA does not endorse this video.");
-    expect(text).toContain('"Observatory" by Bo, CC BY 4.0 (https://flickr.test/b).');
+    // Pixabay asks for nothing, NASA's credit is on screen, CC0 asks for nothing: only CC BY.
+    expect(text).toBe('"Observatory" by Bo, CC BY 4.0 (https://flickr.test/b).');
+    expect(creditsText([{ ...base, id: "1", source: "pixabay", licence: "P", credit: "" }])).toBe(
+      "",
+    );
   });
 });
 

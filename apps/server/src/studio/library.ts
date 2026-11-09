@@ -229,17 +229,15 @@ export class AssetLibrary {
   }
 }
 
-/** The credits block for a video's description, grouped by what each licence asks for. */
+/**
+ * The credits a video's description must carry: only what a licence requires (D-068). Pixabay's
+ * licence asks for none, and NASA asks only to be acknowledged, which the shot's on-screen credit
+ * does. A CC BY image needs its title, author, licence and source; a credited music track, its
+ * credit. Empty when nothing used needs one.
+ */
 export function creditsText(assets: Asset[]): string {
   const lines: string[] = [];
-  const by = (source: string) => assets.filter((a) => a.source === source);
-  if (by("pixabay").length > 0) lines.push("Stock footage and images: Pixabay (pixabay.com).");
-  const nasa = by("nasa");
-  if (nasa.length > 0) {
-    const credits = [...new Set(nasa.map((a) => a.credit || "NASA"))];
-    lines.push(`Images and footage: ${credits.join("; ")}. NASA does not endorse this video.`);
-  }
-  for (const a of by("openverse")) {
+  for (const a of assets.filter((x) => x.source === "openverse" && /^CC BY/i.test(x.licence))) {
     lines.push(`"${a.title ?? "Image"}" ${a.credit}${a.url ? ` (${a.url})` : ""}.`);
   }
   for (const a of assets.filter((x) => x.kind === "audio" && x.credit && x.source === "owner")) {

@@ -5,12 +5,12 @@
 id: space-explainers
 status: paused
 name: Orbital Foundry Studio
-handle: "@orbitalfoundry"
+handle: "@orbitalfoundry1"
 niche: Space and science explainers about the universe, missions and how we know what we know
 audience: Curious adults and older teens (16+) who enjoy big-picture science, space missions and
   "how do we know?" stories, watching on phones and TVs.
 persona: A calm, curious narrator who explains one idea at a time, admits what is still unknown,
-  and never pretends to be a person. The narration is an AI voice, and every description says so.
+  and never pretends to be a person. The narration is an AI voice.
 voice:
   kokoro: am_michael
   pronounce:

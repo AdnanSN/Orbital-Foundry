@@ -1429,3 +1429,6 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     and re-filed live for Tue 10 Nov, 17:00, and you approved it: the first live YouTube upload
     went up unlisted at once as the check (https://youtu.be/dnK1K8HFhUg, no warnings), and the
     Instagram Reel and the TikTok inbox draft go out at 17:00.
+  - Plain descriptions (D-068): no AI-voice line, no sources, credits only where a licence needs
+    them; the live Venus video and tomorrow's Instagram caption were fixed. The watermark is now
+    `@orbitalfoundry1`, the channel's new handle.

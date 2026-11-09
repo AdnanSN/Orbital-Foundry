@@ -674,16 +674,14 @@ export class EditBay {
     v.assets = used.map((a) => a.id);
     this.deps.library.markUsed(v.assets);
 
+    // The description is the script's own, plus chapters and only the credits a licence requires
+    // (D-068): no research links and no "Narration: AI voice." line. The AI labels are the
+    // platforms' own settings (YouTube's synthetic-content flag, Instagram's AI info).
     const chapterText = v.format === "long" ? chapters(beats, times) : "";
-    const sources = script.brief.sources.map((s) => `${s.title}: ${s.url}`).join("\n");
     v.description = [
-      v.kind === "cutdown" ? v.description : script.description,
+      plainDescription(v.kind === "cutdown" ? v.description : script.description),
       chapterText,
-      sources ? `Sources:\n${sources}` : "",
       creditsText(used),
-      channel.disclosure.aiNarration && !/AI voice/i.test(script.description)
-        ? "Narration: AI voice."
-        : "",
     ]
       .filter(Boolean)
       .join("\n\n");
@@ -712,7 +710,7 @@ export class EditBay {
             caption: `${v.title}\n\n${v.tags
               .slice(0, 8)
               .map((t) => `#${t.replace(/\s+/g, "")}`)
-              .join(" ")}\n\nNarration: AI voice.`,
+              .join(" ")}`,
             isAiGenerated: v.disclosure.syntheticMedia || v.disclosure.aiNarration,
           },
         },
@@ -1005,6 +1003,17 @@ export function thumbnailSource(
     }
   }
   return null;
+}
+
+/**
+ * A description without the "Narration: AI voice." line the writers used to add (D-068); older
+ * scripts still carry it.
+ */
+export function plainDescription(text: string): string {
+  return text
+    .replace(/[ \t]*Narration:\s*AI voice\.?/gi, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /** Pieces of `dur` seconds from `start`, all the same length and none longer than `max`. */

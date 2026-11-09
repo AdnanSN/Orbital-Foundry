@@ -53,7 +53,7 @@ function makeVideo(dir: string, extra: Partial<VideoDoc> = {}): VideoDoc {
         containsSyntheticMedia: false,
       },
       tiktok: { caption: "The lightning that floats #science", isAigc: false },
-      instagram: { caption: "The lightning that floats\n\n#science\n\nNarration: AI voice." },
+      instagram: { caption: "The lightning that floats\n\n#science" },
     }),
   );
   const iso = new Date(T0).toISOString();
@@ -284,7 +284,8 @@ describe("uplink publisher", () => {
     expect(plan?.meta.kind).toBe("studio.post");
     expect(plan?.content).toContain("<!-- video:V-0001 -->");
     expect(plan?.content).toContain("| TikTok | Draft in your TikTok inbox |");
-    expect(plan?.content).toContain("Narration: AI voice.");
+    expect(plan?.content).toContain("#science");
+    expect(plan?.content).not.toContain("Narration: AI voice.");
     // The 40-second short earns nothing from TikTok's Creator Rewards, and the plan says so.
     expect(plan?.content).toContain("At 40 s it is under a minute");
     const planned = t.byPlatform();
@@ -332,7 +333,7 @@ describe("uplink publisher", () => {
     await t.publisher.tick();
     expect(t.calls.instagram).toHaveLength(1);
     expect(t.calls.instagram[0]).toMatchObject({ aiGenerated: true });
-    expect(t.calls.instagram[0]?.caption).toContain("Narration: AI voice.");
+    expect(t.calls.instagram[0]?.caption).toBe("The lightning that floats\n\n#science");
     expect(t.calls.tiktok).toEqual(["V-0001.mp4"]);
     expect(t.notices.some((n) => n.includes("Turn on the AI-generated content label"))).toBe(true);
     expect(t.byPlatform().tiktok).toMatchObject({ status: "draft", remoteId: "pub-1" });
@@ -451,7 +452,7 @@ describe("uplink publisher", () => {
     const ig = unzipSync(t.publisher.kitZip(t.byPlatform().instagram.id).data);
     expect(Object.keys(ig).sort()).toEqual(["post.txt", "thumbnail.png", "video.mp4"]);
     const text = new TextDecoder().decode(ig["post.txt"]);
-    expect(text).toContain("Narration: AI voice.");
+    expect(text).toContain("#science");
     expect(text).toContain("AI label (Advanced settings): on (the narration is an AI voice)");
     const yt = unzipSync(t.publisher.kitZip(t.byPlatform().youtube.id).data);
     expect(Object.keys(yt)).toContain("captions.srt");

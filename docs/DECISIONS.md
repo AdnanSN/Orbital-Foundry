@@ -1199,3 +1199,22 @@ icon-pack plan was accepted to close its objective. The Forge stays parked.
   check (`firstUploadUnlisted`); after it, uploads are scheduled public with `publishAt`.
 - **Still to come:** TikTok stays inbox drafts you post in the app until its app review and audit
   pass (D-051).
+
+## D-068: Plain descriptions; the channel is @orbitalfoundry1 (2026-11-09)
+
+- **Why:** you asked for the "Narration: AI voice." line, the research sources and the stock
+  credit to come out of the descriptions.
+- **Descriptions** are now the script's own text, plus chapters on long-forms, plus only the
+  credits a licence requires: a CC BY image's title, author, licence and source, or a credited
+  music track. Pixabay's licence asks for none, and NASA asks only to be acknowledged, which the
+  shot's on-screen credit does. The writers no longer add the AI line (their prompt asks for no
+  links, sources or credits), older scripts have it taken out, and Instagram captions are the
+  title and hashtags.
+- **The AI labels stay**, because they're platform settings rather than text: YouTube's
+  `containsSyntheticMedia`, Instagram's `is_ai_generated`, and the TikTok kit's reminder. The
+  persona keeps "the narration is an AI voice" without "every description says so".
+- **Applied to what's out:** the Venus short's description on YouTube, its record and the
+  metadata its Instagram Reel posts from tomorrow.
+- **The handle:** the YouTube channel is now "OrbitalFoundry", handle `@orbitalfoundry1`, and the
+  videos' watermark follows (`handle` in both channel bibles). Instagram is still
+  `viralshortclipszz`.

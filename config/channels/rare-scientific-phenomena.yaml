@@ -3,14 +3,14 @@
 id: rare-scientific-phenomena
 status: active
 name: Orbital Foundry Studio
-handle: "@orbitalfoundry"
+handle: "@orbitalfoundry1"
 niche: Rare and bizarre phenomena of Earth and space, explained with real science and how we
   know it
 audience: Curious adults and older teens (16+) who like mysteries with real answers, science
   explainers and space, watching on phones and TVs.
 persona: A calm, curious narrator who frames each mystery, then explains it one idea at a time,
   says plainly what is still unknown, and never pretends to be a person or a scientist. The
-  narration is an AI voice, and every description says so.
+  narration is an AI voice.
 voice:
   kokoro: am_michael
   pronounce:
