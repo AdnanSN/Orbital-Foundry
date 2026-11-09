@@ -1184,3 +1184,18 @@ icon-pack plan was accepted to close its objective. The Forge stays parked.
   and `instagram_basic`, `instagram_content_publish` and `instagram_manage_insights`. In
   development mode, Standard Access covers accounts with a role on the app, so no App Review is
   needed.
+
+## D-067: Posting goes live (2026-11-09)
+
+- **What:** with YouTube and Instagram connected and TikTok's earlier sign-in still valid, you
+  turned on `PUBLISH_MODE=live`. Approved post plans now post; every plan still waits for your
+  approval at the Owner's Desk, the daily caps hold, and the kill switch stops everything.
+- **Plans keep the mode they were approved in:** a post goes out for real only if its plan was
+  approved live and the station is live. The Venus short's dry-run plan (upload kits) was cancelled
+  and filed again, live.
+- **YouTube without an audit:** Google's Data API revision history (2026-11-02) ends the 2020 rule
+  that locked uploads from unverified projects to private, which matches what Google staff said in
+  October (STUDIO-RESEARCH 2.1). The first live upload still goes out unlisted as the station's own
+  check (`firstUploadUnlisted`); after it, uploads are scheduled public with `publishAt`.
+- **Still to come:** TikTok stays inbox drafts you post in the app until its app review and audit
+  pass (D-051).

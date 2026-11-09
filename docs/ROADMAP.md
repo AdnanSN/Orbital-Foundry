@@ -1416,7 +1416,8 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     01:00 UTC on 2026-11-10, if the laptop is awake, and the script lands at the Desk.
 - **2026-11-09 (evening):** Accounts and Instagram's new sign-in (D-066).
   - YouTube is connected (channel ViralShortClips) through a Google Cloud project with no
-    organization or billing; uploads stay private until the YouTube API audit passes.
+    organization or billing. No API audit is needed: Google stopped locking unverified projects'
+    uploads to private on 2026-11-02.
   - Meta no longer offers Instagram Login to new apps, so the Instagram connector now uses Unified
     Login: Facebook Login for Business with a configuration, a system-user token that can be set
     never to expire, and `graph.facebook.com`. 3 tests. Connected on the first try:
@@ -1424,3 +1425,6 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     expires and `instagram_content_publish` and `instagram_manage_insights` granted; the
     account's numbers and the publishing allowance (0 of 100) read back. Sign-in refusals and
     failures now reach the station log.
+  - Posting is live (`PUBLISH_MODE=live`, D-067). The Venus short's dry-run plan was cancelled
+    and re-filed live for Tue 10 Nov, 17:00: a YouTube unlisted check (the first live upload), an
+    Instagram Reel and a TikTok inbox draft, waiting at the Desk for your approval.
