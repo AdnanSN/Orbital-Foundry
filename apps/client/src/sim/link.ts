@@ -280,7 +280,9 @@ export interface UplinkInfo {
     configured: boolean;
     connected: boolean;
     account: { id: string; username: string } | null;
+    /** Null when the sign-in never expires (the configuration's choice). */
     expiresAt: string | null;
+    renewSoon?: boolean;
   } | null;
   tiktok: TikTokInfo | null;
 }

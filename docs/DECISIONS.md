@@ -1156,3 +1156,31 @@ icon-pack plan was accepted to close its objective. The Forge stays parked.
   (or a Task Scheduler entry at log on, your call). A first start through `run_nvidia_gpu.bat` in
   a new console window exited at once with nothing to read, so the script calls Python directly
   and keeps a log.
+
+## D-066: Instagram through Unified Login (2026-11-09)
+
+- **Why:** Meta's dashboard now says "API setup with Instagram login is not available for newer
+  apps", so the Instagram Login setup of D-059 can't be used by the studio's new app. The
+  replacement is the Instagram API with Unified Login, built on Facebook Login for Business.
+- **Sign-in:** the station sends you to `facebook.com/dialog/oauth` with the app's configuration
+  (`INSTAGRAM_CONFIG_ID`), the website's callback page (`instagram-callback.html`) as the redirect
+  URL, and `prompt=login`, so both the Instagram and the Facebook login show. You pick the
+  business portfolio and the channel's Instagram account. The code is exchanged at
+  `graph.facebook.com/v27.0/oauth/access_token` with the **Meta** app's ID and secret
+  (`INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET`), and the redirect URL is added only if Meta asks
+  for it. `debug_token` reads the token's permissions and expiry, `/me?fields=client_business_id`
+  the business, and `/me/assigned_instagram_accounts` the Instagram account (the first, if
+  several were shared).
+- **The token:** a Business Integration System User access token, which belongs to the business
+  portfolio, not to a person. Its lifetime is the configuration's choice. With "Never" there is
+  nothing to renew; with 60 days, the Uplink panel says "sign in again soon" 10 days before it
+  ends. No silent refresh: the token management API isn't worth the complexity for one account.
+- **Everything else** moves from `graph.instagram.com` to `graph.facebook.com` (v27.0). The Reel
+  flow is unchanged: a resumable upload of the local file to `rupload.facebook.com`, then
+  `media_publish`, with `is_ai_generated` still sent. One trap: with this token `/me` is the system
+  user, so the account's followers and posts are read from `/{instagram-account-id}`.
+- **Setup:** a business portfolio owns the app (Meta requires it for Unified Login). The
+  configuration uses a system-user token set to never expire, the Instagram account as its asset,
+  and `instagram_basic`, `instagram_content_publish` and `instagram_manage_insights`. In
+  development mode, Standard Access covers accounts with a role on the app, so no App Review is
+  needed.

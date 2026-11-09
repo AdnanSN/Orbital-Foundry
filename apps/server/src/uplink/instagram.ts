@@ -3,22 +3,28 @@ import fs from "node:fs";
 import path from "node:path";
 
 /**
- * Instagram through the Instagram API with Instagram Login (Stage 17, D-051, D-059): sign-in for a
- * professional account, long-lived tokens that refresh themselves, and Reels from the local file
- * (a resumable upload to rupload.facebook.com, so no public video URL is needed). The container
- * flow is create, upload, wait until processed, publish. Tokens live in data/secrets/instagram.json.
+ * Instagram through the Instagram API with Unified Login (D-066), the only setup Meta offers new
+ * apps since 2026 (the Instagram Login setup of D-059 is closed to them). Sign-in is Facebook
+ * Login for Business with the app's configuration (`config_id`): the owner logs in with Instagram
+ * or Facebook, picks the business portfolio and the Instagram account, and the code comes back
+ * through the website's callback page. It becomes a Business Integration System User access
+ * token, whose lifetime the configuration sets ("Never" means no renewals), and
+ * /me/assigned_instagram_accounts names the account shared. Everything after that is
+ * graph.facebook.com: Reels from the local file (a resumable upload to rupload.facebook.com, so
+ * no public video URL is needed), the publishing limit, the account's numbers and Reel insights.
+ * Tokens live in data/secrets/instagram.json.
  */
 
-export const INSTAGRAM_SCOPES = [
-  "instagram_business_basic",
-  "instagram_business_content_publish",
-  "instagram_business_manage_insights",
+/** What the configuration should grant: profile, publishing, and the numbers for the retro. */
+export const INSTAGRAM_PERMISSIONS = [
+  "instagram_basic",
+  "instagram_content_publish",
+  "instagram_manage_insights",
 ] as const;
 
-const AUTH_URL = "https://www.instagram.com/oauth/authorize";
-const TOKEN_URL = "https://api.instagram.com/oauth/access_token";
-const GRAPH = "https://graph.instagram.com";
-const VERSION = "v23.0";
+const DIALOG_URL = "https://www.facebook.com/dialog/oauth";
+const GRAPH = "https://graph.facebook.com";
+const VERSION = "v27.0";
 const RUPLOAD = `https://rupload.facebook.com/ig-api-upload/${VERSION}`;
 const STATE_TTL_MS = 10 * 60_000;
 const DAY_MS = 86_400_000;
@@ -30,11 +36,16 @@ export interface InstagramAccount {
 }
 
 interface StoredTokens {
+  /** The Unified Login setup; anything else on disk (an older setup's token) doesn't count. */
+  kind: "unified";
   accessToken: string;
-  /** Epoch milliseconds. */
-  expiresAt: number;
+  /** Epoch milliseconds, or null for a token that never expires. */
+  expiresAt: number | null;
   issuedAt: number;
+  /** As debug_token reports them; empty when it couldn't say. */
   scopes: string[];
+  /** The client business id, kept for the token management API. */
+  businessId?: string;
 }
 
 export interface InstagramStatus {
@@ -42,7 +53,10 @@ export interface InstagramStatus {
   connected: boolean;
   account: InstagramAccount | null;
   scopes: string[];
+  /** When the sign-in stops working, or null if it never does. */
   expiresAt: string | null;
+  /** Within 10 days of expiring: sign in again. */
+  renewSoon: boolean;
   redirectUri: string;
 }
 
@@ -52,7 +66,7 @@ export interface ReelInput {
   shareToFeed?: boolean;
   /** Where the cover frame is taken from, in milliseconds. */
   thumbOffsetMs?: number;
-  /** Meta's "AI info" label (`is_ai_generated`, June 2026). It can't be added after publishing. */
+  /** Meta's "AI info" label (`is_ai_generated`). It can't be added after publishing. */
   aiGenerated?: boolean;
 }
 
@@ -62,9 +76,12 @@ export interface ReelResult {
 }
 
 export interface InstagramOptions {
+  /** The Meta app's ID and secret (App settings → Basic), not the Instagram app's. */
   appId?: string;
   appSecret?: string;
-  /** Registered in the Meta app: an https page on the website that hands the code back here. */
+  /** The Facebook Login for Business configuration made on the Unified login page. */
+  configId?: string;
+  /** The configuration's redirect URL: an https page on the website that hands the code back. */
   redirectUri: string;
   /** The station's HTTP port, carried in `state` so the callback page knows where to send you. */
   stationPort: number;
@@ -109,26 +126,28 @@ export class InstagramConnector {
   }
 
   get configured(): boolean {
-    return Boolean(this.opts.appId && this.opts.appSecret);
+    return Boolean(this.opts.appId && this.opts.appSecret && this.opts.configId);
   }
 
   status(): InstagramStatus {
     const saved = this.saved();
+    const expiresAt = saved?.tokens.expiresAt ?? null;
     return {
       configured: this.configured,
-      connected: saved !== null && saved.tokens.expiresAt > this.now(),
+      connected: saved !== null && this.live(saved.tokens),
       account: saved?.account ?? null,
       scopes: saved?.tokens.scopes ?? [],
-      expiresAt: saved ? new Date(saved.tokens.expiresAt).toISOString() : null,
+      expiresAt: expiresAt === null ? null : new Date(expiresAt).toISOString(),
+      renewSoon: expiresAt !== null && expiresAt - this.now() < 10 * DAY_MS,
       redirectUri: this.opts.redirectUri,
     };
   }
 
-  /** Instagram's consent page to send the owner to. */
+  /** Meta's login dialog for the configuration: Instagram or Facebook, then the account to share. */
   startConnect(returnTo: string): string {
     if (!this.configured) {
       throw new Error(
-        "Add INSTAGRAM_APP_ID and INSTAGRAM_APP_SECRET to .env, then restart the station.",
+        "Add INSTAGRAM_APP_ID, INSTAGRAM_APP_SECRET (the Meta app's) and INSTAGRAM_CONFIG_ID to .env, then restart the station.",
       );
     }
     const back = localReturn(returnTo);
@@ -138,17 +157,18 @@ export class InstagramConnector {
     this.pending.set(state, { returnTo: back, expires: this.now() + STATE_TTL_MS });
     const q = new URLSearchParams({
       client_id: this.opts.appId ?? "",
+      config_id: this.opts.configId ?? "",
       redirect_uri: this.opts.redirectUri,
       response_type: "code",
-      scope: INSTAGRAM_SCOPES.join(","),
       state,
-      enable_fb_login: "0",
-      force_authentication: "1",
+      // Always offer both the Instagram and the Facebook login, rather than carrying on as
+      // whoever is logged in to Facebook in this browser.
+      prompt: "login",
     });
-    return `${AUTH_URL}?${q}`;
+    return `${DIALOG_URL}?${q}`;
   }
 
-  /** Instagram's redirect, forwarded by the website's callback page. */
+  /** Meta's redirect, forwarded by the website's callback page. */
   async finishConnect(
     query: Record<string, string | undefined>,
   ): Promise<{ returnTo: string; error?: string }> {
@@ -160,65 +180,63 @@ export class InstagramConnector {
       );
     }
     this.pending.delete(state);
-    if (query.error || !query.code) {
+    if (query.error || query.error_message || !query.code) {
       return {
         returnTo: entry.returnTo,
-        error: query.error_description || query.error_reason || query.error || "No code came back.",
+        error:
+          query.error_description ||
+          query.error_message ||
+          query.error_reason ||
+          query.error ||
+          "No code came back.",
       };
     }
-    // Instagram appends "#_" to the code; a browser keeps it out of the query, but be safe.
-    const code = query.code.replace(/#_$/, "");
-    const res = await this.fetchImpl(TOKEN_URL, {
-      method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        client_id: this.opts.appId ?? "",
-        client_secret: this.opts.appSecret ?? "",
-        grant_type: "authorization_code",
-        redirect_uri: this.opts.redirectUri,
-        code,
-      }),
-    });
-    const body = (await res.json().catch(() => ({}))) as {
-      data?: { access_token?: string; user_id?: string | number; permissions?: string }[];
-      access_token?: string;
-      user_id?: string | number;
-      permissions?: string | string[];
-      error_message?: string;
-    };
-    const short = body.data?.[0] ?? body;
-    if (!res.ok || !short.access_token) {
-      throw new Error(`Instagram sign-in failed: ${body.error_message ?? `HTTP ${res.status}`}`);
-    }
-    const scopes = Array.isArray(short.permissions)
-      ? short.permissions
-      : String(short.permissions ?? "")
-          .split(",")
-          .filter(Boolean);
-    // Swap the one-hour token for a 60-day one.
-    const long = await this.graph<{ access_token: string; expires_in?: number }>(
-      "GET",
-      "/access_token",
-      {
-        grant_type: "ig_exchange_token",
-        client_secret: this.opts.appSecret ?? "",
-        access_token: short.access_token,
-      },
-      { versioned: false, token: false },
-    );
-    const tokens: StoredTokens = {
-      accessToken: long.access_token,
-      expiresAt: this.now() + Number(long.expires_in ?? 60 * 86_400) * 1000,
-      issuedAt: this.now(),
-      scopes,
-    };
-    this.save(tokens, null);
-    const account = await this.fetchAccount().catch((err: unknown) => {
-      this.log(`connected, but the profile didn't load: ${String(err)}`);
+    const code = query.code.replace(/#_=?_?$/, "");
+    const got = await this.exchange(code);
+    const issuedAt = this.now();
+    // The token's lifetime comes from the configuration; debug_token says which, and what it may do.
+    const info = await this.debugToken(got.access_token).catch((err: unknown) => {
+      this.log(`couldn't read the token's details: ${String(err)}`);
       return null;
     });
-    this.save(tokens, account ?? { id: String(short.user_id ?? ""), username: "" });
-    this.log(`connected ${account?.username ? `@${account.username}` : "an account"}`);
+    const expiresAt = got.expires_in
+      ? issuedAt + Number(got.expires_in) * 1000
+      : info?.expires_at
+        ? info.expires_at * 1000
+        : null;
+    const tokens: StoredTokens = {
+      kind: "unified",
+      accessToken: got.access_token,
+      expiresAt,
+      issuedAt,
+      scopes: info?.scopes ?? [],
+    };
+    this.save(tokens, null);
+    // With this token, /me is the business's system user; the Instagram account is an asset of it.
+    const me = await this.graph<{ client_business_id?: string }>("GET", "/me", {
+      fields: "client_business_id",
+    }).catch(() => ({ client_business_id: undefined }));
+    if (me.client_business_id) tokens.businessId = me.client_business_id;
+    const shared = await this.graph<{ data?: { id: string; username?: string }[] }>(
+      "GET",
+      "/me/assigned_instagram_accounts",
+      { fields: "id,username" },
+    );
+    const accounts = (shared.data ?? []).map((a) => ({ id: a.id, username: a.username ?? "" }));
+    const account = accounts[0];
+    if (!account) {
+      this.disconnect();
+      throw new Error(
+        "The sign-in didn't share an Instagram account. Connect again and pick the channel's Instagram account (it has to be a professional account in your business portfolio).",
+      );
+    }
+    this.save(tokens, account);
+    if (accounts.length > 1) {
+      this.log(
+        `shared ${accounts.length} accounts; posting as @${account.username} (the first). Share only the channel's account to change it.`,
+      );
+    }
+    this.log(`connected @${account.username || account.id}`);
     return { returnTo: entry.returnTo };
   }
 
@@ -245,7 +263,7 @@ export class InstagramConnector {
         ...(input.aiGenerated ? { is_ai_generated: "true" } : {}),
       },
     );
-    const token = await this.accessToken();
+    const token = this.accessToken();
     const upload = await this.fetchImpl(container.uri ?? `${RUPLOAD}/${container.id}`, {
       method: "POST",
       headers: {
@@ -295,12 +313,15 @@ export class InstagramConnector {
     return { used: Number(row?.quota_usage ?? 0), total: Number(row?.config?.quota_total ?? 100) };
   }
 
-  /** Followers and posts on the account (Stage 19). */
+  /** Followers and posts on the account (Stage 19). The account itself, since /me isn't it. */
   async account(): Promise<{ followers: number; media: number }> {
-    const me = await this.graph<{ followers_count?: number; media_count?: number }>("GET", "/me", {
-      fields: "followers_count,media_count",
-    });
-    return { followers: Number(me.followers_count ?? 0), media: Number(me.media_count ?? 0) };
+    const account = this.requireAccount(false);
+    const ig = await this.graph<{ followers_count?: number; media_count?: number }>(
+      "GET",
+      `/${account.id}`,
+      { fields: "followers_count,media_count" },
+    );
+    return { followers: Number(ig.followers_count ?? 0), media: Number(ig.media_count ?? 0) };
   }
 
   /** A Reel's numbers for the learning loop (Stage 19). */
@@ -315,58 +336,80 @@ export class InstagramConnector {
     return out;
   }
 
-  /** A fresh long-lived token: refreshed once it is a day old and within 10 days of expiring. */
-  async accessToken(): Promise<string> {
+  /** The stored token, while it lasts. A system-user token isn't refreshed: sign in again. */
+  accessToken(): string {
     const saved = this.saved();
-    if (!saved || saved.tokens.expiresAt <= this.now()) throw new Error("Connect Instagram first.");
-    const t = saved.tokens;
-    if (t.expiresAt - this.now() < 10 * DAY_MS && this.now() - t.issuedAt > DAY_MS) {
-      const res = await this.graph<{ access_token: string; expires_in?: number }>(
-        "GET",
-        "/refresh_access_token",
-        { grant_type: "ig_refresh_token", access_token: t.accessToken },
-        { versioned: false, token: false },
-      );
-      const tokens: StoredTokens = {
-        ...t,
-        accessToken: res.access_token,
-        expiresAt: this.now() + Number(res.expires_in ?? 60 * 86_400) * 1000,
-        issuedAt: this.now(),
-      };
-      this.save(tokens, saved.account);
-      return tokens.accessToken;
+    if (!saved) throw new Error("Connect Instagram first.");
+    if (!this.live(saved.tokens)) {
+      throw new Error("The Instagram sign-in has expired. Press Connect Instagram again.");
     }
-    return t.accessToken;
+    return saved.tokens.accessToken;
   }
 
-  private requireAccount(): InstagramAccount {
+  /** The code for a token; the redirect URL goes along only if Meta asks for it. */
+  private async exchange(code: string): Promise<{ access_token: string; expires_in?: number }> {
+    const params: Record<string, string> = {
+      client_id: this.opts.appId ?? "",
+      client_secret: this.opts.appSecret ?? "",
+      code,
+    };
+    try {
+      return await this.graph("GET", "/oauth/access_token", params, { token: false });
+    } catch (err) {
+      if (!/redirect_uri/i.test(String(err))) throw err;
+      return await this.graph(
+        "GET",
+        "/oauth/access_token",
+        { ...params, redirect_uri: this.opts.redirectUri },
+        { token: false },
+      );
+    }
+  }
+
+  private async debugToken(
+    token: string,
+  ): Promise<{ scopes: string[]; expires_at: number } | null> {
+    const res = await this.graph<{ data?: { scopes?: string[]; expires_at?: number } }>(
+      "GET",
+      "/debug_token",
+      {
+        input_token: token,
+        access_token: `${this.opts.appId ?? ""}|${this.opts.appSecret ?? ""}`,
+      },
+      { token: false },
+    );
+    if (!res.data) return null;
+    return { scopes: res.data.scopes ?? [], expires_at: Number(res.data.expires_at ?? 0) };
+  }
+
+  private live(tokens: StoredTokens): boolean {
+    return (
+      tokens.kind === "unified" && (tokens.expiresAt === null || tokens.expiresAt > this.now())
+    );
+  }
+
+  private requireAccount(publishing = true): InstagramAccount {
     const saved = this.saved();
-    if (!saved || saved.tokens.expiresAt <= this.now()) throw new Error("Connect Instagram first.");
+    if (!saved || !this.live(saved.tokens)) throw new Error("Connect Instagram first.");
     if (!saved.account?.id) throw new Error("The Instagram account id is missing; connect again.");
-    if (!saved.tokens.scopes.includes("instagram_business_content_publish")) {
-      throw new Error("Instagram didn't grant publishing. Connect again and allow it.");
+    const scopes = saved.tokens.scopes;
+    if (publishing && scopes.length > 0 && !scopes.includes("instagram_content_publish")) {
+      throw new Error(
+        "The Instagram configuration doesn't grant instagram_content_publish. Add it to the configuration on Meta's Unified login page, then connect again.",
+      );
     }
     return saved.account;
-  }
-
-  private async fetchAccount(): Promise<InstagramAccount> {
-    const me = await this.graph<{ user_id?: string | number; id?: string; username?: string }>(
-      "GET",
-      "/me",
-      { fields: "user_id,username" },
-    );
-    return { id: String(me.user_id ?? me.id ?? ""), username: me.username ?? "" };
   }
 
   private async graph<T>(
     method: "GET" | "POST",
     apiPath: string,
     params: Record<string, string>,
-    opts: { versioned?: boolean; token?: boolean } = {},
+    opts: { token?: boolean } = {},
   ): Promise<T> {
     const fields = { ...params };
-    if (opts.token !== false) fields.access_token = await this.accessToken();
-    const base = `${GRAPH}${opts.versioned === false ? "" : `/${VERSION}`}${apiPath}`;
+    if (opts.token !== false) fields.access_token = this.accessToken();
+    const base = `${GRAPH}/${VERSION}${apiPath}`;
     const q = new URLSearchParams(fields);
     const res =
       method === "GET"
@@ -385,7 +428,8 @@ export class InstagramConnector {
 
   private saved(): { tokens: StoredTokens; account: InstagramAccount | null } | null {
     try {
-      return JSON.parse(fs.readFileSync(this.tokenFile, "utf8"));
+      const data = JSON.parse(fs.readFileSync(this.tokenFile, "utf8"));
+      return data?.tokens?.kind === "unified" ? data : null;
     } catch {
       return null;
     }

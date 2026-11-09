@@ -414,6 +414,7 @@ const youtube = new YouTubeConnector({
 const instagram = new InstagramConnector({
   ...(process.env.INSTAGRAM_APP_ID ? { appId: process.env.INSTAGRAM_APP_ID } : {}),
   ...(process.env.INSTAGRAM_APP_SECRET ? { appSecret: process.env.INSTAGRAM_APP_SECRET } : {}),
+  ...(process.env.INSTAGRAM_CONFIG_ID ? { configId: process.env.INSTAGRAM_CONFIG_ID } : {}),
   redirectUri:
     process.env.INSTAGRAM_REDIRECT_URI ||
     "https://adnansn.github.io/Orbital-Foundry/instagram-callback.html",

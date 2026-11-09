@@ -59,10 +59,10 @@
 
 | Topic | Finding |
 |---|---|
-| API | Instagram API with Instagram Login; a professional (Business or Creator) account; a container flow (create, wait until processed, publish). |
+| API | Instagram API with **Unified Login** (checked 2026-11-09): Meta's only setup for new apps; "API setup with Instagram login is not available for newer apps". It is built on Facebook Login for Business: the app must be owned by a business portfolio, a configuration (`config_id`) sets the permissions, assets and token lifetime, and the login dialog is `facebook.com/dialog/oauth?client_id&config_id&redirect_uri&response_type=code`. The code is exchanged at `graph.facebook.com/v27.0/oauth/access_token` with the Meta app's ID and secret for a Business Integration System User access token; `/me/assigned_instagram_accounts` gives the account ID. A professional (Business or Creator) account; no Facebook Page; a container flow (create, wait until processed, publish) on `graph.facebook.com`. Permissions: `instagram_basic`, `instagram_content_publish`, `instagram_manage_insights` (developers.facebook.com, "Instagram API with Unified Login", "Get started"). |
 | Reels | Up to 15 minutes through the API, with a resumable upload of the local file to `rupload.facebook.com`, so no public video URL is needed (third-party, Postproxy). Containers expire after 24 hours. |
 | Limits | 100 API-published posts per account in a moving 24 hours (Meta's docs). Read `content_publishing_limit` instead of hardcoding it. |
-| App review | Not needed to post to accounts that have a role in your own app (development mode). |
+| App review | Not needed to post to accounts that have a role in your own app (development mode): saving the configuration gives Standard Access, enough for people with a role on the app. |
 | AI label | Meta shows "AI info" from C2PA and IPTC signals and from self-disclosure. Which API field sets it gets checked when Stage 17 is built. |
 
 ### 2.4 Policy: what gets AI channels demonetized

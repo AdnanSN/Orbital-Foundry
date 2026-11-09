@@ -563,65 +563,93 @@ describe("YouTube connector", () => {
   });
 });
 
-describe("Instagram connector", () => {
-  it("signs in, swaps for a long-lived token and publishes a Reel from the file", async () => {
-    const dir = fs.mkdtempSync(path.join(root, "ig-"));
-    let now = T0;
+describe("Instagram connector (Unified Login)", () => {
+  const G = "https:\\/\\/graph\\.facebook\\.com\\/v27\\.0";
+  const scopes = ["instagram_basic", "instagram_content_publish", "instagram_manage_insights"];
+  function connector(
+    dir: string,
+    clock: () => number,
+    extra: [RegExp, Parameters<typeof fakeFetch>[0][number][1]][] = [],
+    token: { expires_in?: number; expires_at?: number } = {},
+    accounts = [{ id: "1789", username: "orbitalfoundry" }],
+  ) {
     let polls = 0;
     const net = fakeFetch([
+      ...extra,
       [
-        /^POST https:\/\/api\.instagram\.com\/oauth\/access_token/,
-        () =>
-          json({
-            data: [
-              {
-                access_token: "short",
-                user_id: "1789",
-                permissions: "instagram_business_basic,instagram_business_content_publish",
-              },
-            ],
-          }),
+        new RegExp(`^GET ${G}\\/oauth\\/access_token\\?`),
+        () => json({ access_token: "suat", token_type: "bearer", ...token }),
       ],
       [
-        /^GET https:\/\/graph\.instagram\.com\/access_token\?/,
-        () => json({ access_token: "long", expires_in: 5_184_000 }),
+        new RegExp(`^GET ${G}\\/debug_token\\?`),
+        () => json({ data: { is_valid: true, scopes, expires_at: token.expires_at ?? 0 } }),
       ],
       [
-        /^GET https:\/\/graph\.instagram\.com\/refresh_access_token/,
-        () => json({ access_token: "long2", expires_in: 5_184_000 }),
+        new RegExp(`^GET ${G}\\/me\\/assigned_instagram_accounts\\?`),
+        () => json({ data: accounts }),
       ],
-      [/\/v23\.0\/me\?/, () => json({ user_id: "1789", username: "orbitalfoundry" })],
+      [new RegExp(`^GET ${G}\\/me\\?`), () => json({ client_business_id: "B1", id: "SU1" })],
       [
-        /^POST https:\/\/graph\.instagram\.com\/v23\.0\/1789\/media$/,
-        () => json({ id: "C1", uri: "https://rupload.facebook.com/ig-api-upload/v23.0/C1" }),
+        new RegExp(`^POST ${G}\\/1789\\/media$`),
+        () => json({ id: "C1", uri: "https://rupload.facebook.com/ig-api-upload/v27.0/C1" }),
       ],
       [/^POST https:\/\/rupload\.facebook\.com/, () => json({ success: true })],
-      [/\/v23\.0\/C1\?/, () => json({ status_code: ++polls < 2 ? "IN_PROGRESS" : "FINISHED" })],
+      [/\/v27\.0\/C1\?/, () => json({ status_code: ++polls < 2 ? "IN_PROGRESS" : "FINISHED" })],
       [/media_publish/, () => json({ id: "M1" })],
-      [/\/v23\.0\/M1\?/, () => json({ permalink: "https://www.instagram.com/reel/abc/" })],
+      [/\/v27\.0\/M1\?/, () => json({ permalink: "https://www.instagram.com/reel/abc/" })],
+      [
+        new RegExp(`^GET ${G}\\/1789\\?`),
+        () => json({ followers_count: 12, media_count: 3, id: "1789" }),
+      ],
     ]);
     const ig = new InstagramConnector({
       appId: "app",
       appSecret: "secret",
+      configId: "cfg1",
       redirectUri: "https://example.test/instagram-callback.html",
       stationPort: 8787,
       secretsDir: dir,
       fetchImpl: net.impl,
-      now: () => now,
+      now: clock,
       sleep: async () => {},
     });
+    return { ig, net };
+  }
+
+  it("signs in through the configuration, finds the account and publishes a Reel", async () => {
+    const dir = fs.mkdtempSync(path.join(root, "ig-"));
+    const { ig, net } = connector(dir, () => T0);
     const url = new URL(ig.startConnect("http://localhost:5173/"));
-    expect(url.origin + url.pathname).toBe("https://www.instagram.com/oauth/authorize");
-    expect(url.searchParams.get("scope")).toContain("instagram_business_content_publish");
+    expect(url.origin + url.pathname).toBe("https://www.facebook.com/dialog/oauth");
+    expect(Object.fromEntries(url.searchParams)).toMatchObject({
+      client_id: "app",
+      config_id: "cfg1",
+      redirect_uri: "https://example.test/instagram-callback.html",
+      response_type: "code",
+      prompt: "login",
+    });
     const state = url.searchParams.get("state") ?? "";
     expect(state.startsWith("8787.")).toBe(true);
     await expect(ig.finishConnect({ state: "8787.nope", code: "x" })).rejects.toThrow("expired");
-    await ig.finishConnect({ state, code: "abc#_" });
-    expect(new URLSearchParams(String(net.calls[0]?.init?.body)).get("code")).toBe("abc");
+    await ig.finishConnect({ state, code: "abc" });
+    // The code goes to graph.facebook.com with the Meta app's ID and secret, nothing else.
+    const exchange = new URL(net.calls[0]?.url ?? "");
+    expect(Object.fromEntries(exchange.searchParams)).toEqual({
+      client_id: "app",
+      client_secret: "secret",
+      code: "abc",
+    });
+    // A configuration set to "Never": the sign-in never expires and needs no renewing.
     expect(ig.status()).toMatchObject({
       connected: true,
       account: { id: "1789", username: "orbitalfoundry" },
+      scopes,
+      expiresAt: null,
+      renewSoon: false,
     });
+    expect(fs.readFileSync(path.join(dir, "instagram.json"), "utf8")).toContain(
+      '"businessId": "B1"',
+    );
 
     const file = path.join(dir, "reel.mp4");
     fs.writeFileSync(file, Buffer.alloc(2048, 2));
@@ -633,13 +661,56 @@ describe("Instagram connector", () => {
     expect(form.get("upload_type")).toBe("resumable");
     expect(form.get("caption")).toBe("Hello #science");
     expect(form.get("is_ai_generated")).toBe("true");
+    expect(form.get("access_token")).toBe("suat");
     const upload = net.calls.find((c) => c.url.startsWith("https://rupload.facebook.com"));
     const headers = upload?.init?.headers as Record<string, string>;
-    expect(headers).toMatchObject({ offset: "0", file_size: "2048", authorization: "OAuth long" });
+    expect(headers).toMatchObject({ offset: "0", file_size: "2048", authorization: "OAuth suat" });
+    // The account's numbers come from the account, not /me (the system user, with this token).
+    expect(await ig.account()).toEqual({ followers: 12, media: 3 });
+  });
 
-    // Within 10 days of expiry (and older than a day), the token refreshes itself.
+  it("knows a 60-day sign-in runs out, and says so when no account was shared", async () => {
+    const dir = fs.mkdtempSync(path.join(root, "ig-"));
+    let now = T0;
+    const { ig } = connector(dir, () => now, [], { expires_in: 60 * 86_400 });
+    const state = new URL(ig.startConnect("http://localhost:5173/")).searchParams.get("state");
+    await ig.finishConnect({ state: state ?? "", code: "abc" });
+    expect(ig.status()).toMatchObject({ connected: true, renewSoon: false });
     now += 55 * 86_400_000;
-    expect(await ig.accessToken()).toBe("long2");
+    expect(ig.status()).toMatchObject({ connected: true, renewSoon: true });
+    now += 6 * 86_400_000;
+    expect(ig.status().connected).toBe(false);
+    const file = path.join(dir, "reel.mp4");
+    fs.writeFileSync(file, Buffer.alloc(16, 1));
+    await expect(ig.publishReel({ file, caption: "x" })).rejects.toThrow("Connect Instagram");
+
+    const empty = connector(fs.mkdtempSync(path.join(root, "ig-")), () => T0, [], {}, []);
+    const s2 = new URL(empty.ig.startConnect("http://localhost:5173/")).searchParams.get("state");
+    await expect(empty.ig.finishConnect({ state: s2 ?? "", code: "abc" })).rejects.toThrow(
+      "didn't share an Instagram account",
+    );
+    expect(empty.ig.status().connected).toBe(false);
+  });
+
+  it("passes Meta's sign-in errors back, and needs the configuration ID", async () => {
+    const dir = fs.mkdtempSync(path.join(root, "ig-"));
+    const { ig } = connector(dir, () => T0);
+    const state = new URL(ig.startConnect("http://localhost:5173/")).searchParams.get("state");
+    const back = await ig.finishConnect({
+      state: state ?? "",
+      error_code: "200",
+      error_message: "Permissions error",
+    });
+    expect(back).toEqual({ returnTo: "http://localhost:5173/", error: "Permissions error" });
+    const bare = new InstagramConnector({
+      appId: "app",
+      appSecret: "secret",
+      redirectUri: "https://example.test/cb.html",
+      stationPort: 8787,
+      secretsDir: dir,
+    });
+    expect(bare.configured).toBe(false);
+    expect(() => bare.startConnect("http://localhost:5173/")).toThrow("INSTAGRAM_CONFIG_ID");
   });
 });
 

@@ -1414,3 +1414,11 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
   - The fast radio burst long-form rewrite waits for Groq's free quota: a one-off job
     (`data/jobs/frb-rewrite.mjs`, log in `data/logs/frb-rewrite.log`) starts it from S-0006 at
     01:00 UTC on 2026-11-10, if the laptop is awake, and the script lands at the Desk.
+- **2026-11-09 (evening):** Accounts and Instagram's new sign-in (D-066).
+  - YouTube is connected (channel ViralShortClips) through a Google Cloud project with no
+    organization or billing; uploads stay private until the YouTube API audit passes.
+  - Meta no longer offers Instagram Login to new apps, so the Instagram connector now uses Unified
+    Login: Facebook Login for Business with a configuration, a system-user token that can be set
+    never to expire, and `graph.facebook.com`. 3 tests. Waiting for you: the business portfolio
+    (Meta held a brand-new Facebook account back for an hour), the configuration, and
+    `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` and `INSTAGRAM_CONFIG_ID` in `.env`.

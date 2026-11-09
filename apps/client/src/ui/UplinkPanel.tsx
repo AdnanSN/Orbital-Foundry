@@ -271,10 +271,10 @@ export function UplinkPanel({ ctx }: { ctx: Ctx }) {
                   who={ig.account?.username ? `@${ig.account.username}` : undefined}
                   note={
                     ig.expiresAt
-                      ? `The sign-in renews itself (valid until ${new Date(ig.expiresAt).toLocaleDateString()}).`
+                      ? `${ig.renewSoon ? "Sign in again soon: the" : "The"} sign-in lasts until ${new Date(ig.expiresAt).toLocaleDateString()}.`
                       : undefined
                   }
-                  setup="Add INSTAGRAM_APP_ID and INSTAGRAM_APP_SECRET to .env"
+                  setup="Add INSTAGRAM_APP_ID, INSTAGRAM_APP_SECRET and INSTAGRAM_CONFIG_ID to .env"
                   busy={busy}
                   onConnect={() => void connect("instagram")}
                   onDisconnect={() => void disconnect("instagram")}

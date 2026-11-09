@@ -39,6 +39,9 @@ const callbackSchema = z.object({
   error: z.string().max(200).optional(),
   error_reason: z.string().max(200).optional(),
   error_description: z.string().max(500).optional(),
+  // Facebook Login for Business (Instagram's Unified Login) reports failures this way.
+  error_code: z.string().max(40).optional(),
+  error_message: z.string().max(500).optional(),
 });
 const planSchema = z.object({
   videoId: z.string().min(1).max(20),
