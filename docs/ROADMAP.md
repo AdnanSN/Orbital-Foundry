@@ -1426,5 +1426,6 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     account's numbers and the publishing allowance (0 of 100) read back. Sign-in refusals and
     failures now reach the station log.
   - Posting is live (`PUBLISH_MODE=live`, D-067). The Venus short's dry-run plan was cancelled
-    and re-filed live for Tue 10 Nov, 17:00: a YouTube unlisted check (the first live upload), an
-    Instagram Reel and a TikTok inbox draft, waiting at the Desk for your approval.
+    and re-filed live for Tue 10 Nov, 17:00, and you approved it: the first live YouTube upload
+    went up unlisted at once as the check (https://youtu.be/dnK1K8HFhUg, no warnings), and the
+    Instagram Reel and the TikTok inbox draft go out at 17:00.
