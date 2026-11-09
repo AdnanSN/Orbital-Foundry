@@ -43,7 +43,8 @@ formats:
     maxWords: 150
 cadence:
   longPerWeek: 1
-  shortsPerDay: 1
+  # Two shorts a day from 2026-11-10 (your call); the weekly retro may move it between 1 and 3.
+  shortsPerDay: 2
 theme:
   bg: "#070b1f"
   bg2: "#1a2a6c"

@@ -266,7 +266,7 @@ describe("studio schedule", () => {
     expect(loadStudioConfig().schedule).toMatchObject({
       enabled: true,
       hour: 9,
-      maxScriptsPerDay: 2,
+      maxScriptsPerDay: 3,
     });
   });
 });

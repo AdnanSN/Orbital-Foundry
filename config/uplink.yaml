@@ -19,8 +19,9 @@ platforms:
     formats: [short]
 
 schedule:
-  # One short a day and one long-form a week to start (ROADMAP §7.2).
-  shortTimes: ["17:00"]
+  # Two shorts a day, six hours apart (2026-11-09): 12:00 is lunchtime in Europe and afternoon in
+  # India, 18:00 is noon on the US East Coast. One long-form a week (ROADMAP §7.2).
+  shortTimes: ["12:00", "18:00"]
   longDays: [sat]
   longTime: "15:00"
   # Nothing is scheduled sooner than this after approval.

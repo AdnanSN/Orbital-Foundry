@@ -8,8 +8,9 @@ schedule:
   hour: 9
   # Keep this many days of shorts in the pipeline (a long-form counts for its three cut-down shorts).
   leadDays: 3
-  # At most this many new scripts a day, so the free model tiers keep up.
-  maxScriptsPerDay: 2
+  # At most this many new scripts a day, so the free model tiers keep up: two shorts a day need two,
+  # and one more leaves room for a script you send back.
+  maxScriptsPerDay: 3
   # Propose fresh ideas when fewer than this wait in a format's backlog.
   minBacklog: 3
 

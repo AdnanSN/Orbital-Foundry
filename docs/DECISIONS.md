@@ -1221,3 +1221,22 @@ icon-pack plan was accepted to close its objective. The Forge stays parked.
   when they read the accounts' numbers for the daily stats, TikTok before each draft), so the
   Uplink panel shows the new names without signing in again; posting uses the account IDs, which
   never change.
+
+## D-069: Two shorts a day (2026-11-09)
+
+- **What:** you asked for two high-quality videos every day. The channel bible's cadence is now 2
+  shorts a day (the weekly retro may still move it between 1 and 3) and 1 long-form a week, whose
+  three cut-down shorts fill short slots. Shorts post at 12:00 and 18:00 local time, six hours
+  apart: lunchtime in Europe and afternoon in India, then noon on the US East Coast. The long-form
+  stays on Saturdays at 15:00, on YouTube.
+- **The pipeline:** the 09:00 run keeps three days of shorts on the way (six) and may start three
+  scripts a day, one more than the cadence needs, so a script sent back doesn't leave a slot empty.
+- **Quality gates stay:** every script goes through research, the hook pass, the repeat pass and
+  two rounds of Lens, then your approval; every video gets its AI opening clip from the GPU, the
+  ElevenLabs voice and screening, then your approval; every post plan waits for yours too.
+- **The budgets carry it:** ElevenLabs, about 600 characters a short (36,000 a month) plus four
+  long-forms (about 36,000) against 110,000 credits; Groq, about 25,000 tokens a short and
+  100,000 for a long-form against 200,000 a day per model, with gpt-oss-20b behind gpt-oss-120b;
+  the GPU, four AI clips a day at 8.5 minutes each; Instagram and TikTok's own caps of 2 a day. The
+  weak spot is Groq on a long-form day: its Developer tier (a few cents a script) would keep every
+  script on gpt-oss-120b.

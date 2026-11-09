@@ -1432,3 +1432,5 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
   - Plain descriptions (D-068): no AI-voice line, no sources, credits only where a licence needs
     them; the live Venus video and tomorrow's Instagram caption were fixed. The watermark is now
     `@orbitalfoundry1`, the new name on YouTube, Instagram and TikTok.
+  - Two shorts a day from 2026-11-10 (D-069): posts at 12:00 and 18:00, up to three scripts a day
+    from the 09:00 run, the weekly long-form kept.
