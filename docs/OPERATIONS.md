@@ -16,9 +16,24 @@ The supervisor (`scripts/supervise.mjs`) starts the station server and:
 - writes everything to `data/logs/station-YYYY-MM-DD.log` and deletes logs older than 14 days
   (`ORBITAL_LOG_DAYS`).
 
-It is a plain Node script, so nothing is installed as a Windows service. To start it when you log
-in, create a Task Scheduler task yourself: *Create Task → Triggers: At log on → Actions: Start a
-program*, program `cmd.exe`, arguments `/c cd /d "C:\Users\adnan\dev\New folder" && npm run station`.
+It is a plain Node script, so nothing is installed as a Windows service.
+
+**At log-on (set up 2026-11-09):** a shortcut, `Orbital Foundry`, in your Startup folder
+(`shell:startup`) runs `scripts/autostart.ps1` without a window. After 20 seconds it starts the
+station (`npm run station`) and the UI (`npm run client`), each in a minimized window titled
+"Orbital Foundry station" or "Orbital Foundry client", and ComfyUI through
+`C:\ComfyUI\start-comfyui.ps1` (or `ORBITAL_COMFYUI_START`). Anything already running is left
+alone, so it is safe to run by hand too: `powershell -ExecutionPolicy Bypass -File
+scripts\autostart.ps1`. Each run is noted in `data/logs/autostart.log`. Turn it off under
+*Settings → Apps → Startup*, or delete the shortcut. The Startup folder rather than Task Scheduler,
+whose defaults don't start a task on battery and stop it after three days.
+
+**Keep the laptop awake:** Windows settings only you should change. Under *Settings → System →
+Power & battery → Screen and sleep*, set sleep when plugged in to *Never*. Under *Control Panel →
+Power Options → Choose what closing the lid does*, set "When I close the lid" (plugged in) to *Do
+nothing*. Asleep, the station posts nothing: Instagram and TikTok posts go out when it wakes, and
+only YouTube's scheduled releases happen on time without it.
+
 If you prefer pm2: `npm i -g pm2`, then `pm2 start scripts/supervise.mjs --name orbital` (pm2's own
 restart is then redundant but harmless).
 

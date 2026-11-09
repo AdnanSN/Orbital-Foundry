@@ -1434,3 +1434,5 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     `@orbitalfoundry1`, the new name on YouTube, Instagram and TikTok.
   - Two shorts a day from 2026-11-10 (D-069): posts at 12:00 and 18:00, up to three scripts a day
     from the 09:00 run, the weekly long-form kept.
+  - At log-on, a Startup-folder shortcut runs `scripts/autostart.ps1`: the station, the UI and
+    ComfyUI start by themselves, and a running part is left alone (docs/OPERATIONS.md).
