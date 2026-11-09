@@ -316,11 +316,18 @@ export class InstagramConnector {
   /** Followers and posts on the account (Stage 19). The account itself, since /me isn't it. */
   async account(): Promise<{ followers: number; media: number }> {
     const account = this.requireAccount(false);
-    const ig = await this.graph<{ followers_count?: number; media_count?: number }>(
-      "GET",
-      `/${account.id}`,
-      { fields: "followers_count,media_count" },
-    );
+    const ig = await this.graph<{
+      followers_count?: number;
+      media_count?: number;
+      username?: string;
+    }>("GET", `/${account.id}`, { fields: "followers_count,media_count,username" });
+    // A renamed account shows its new name in the Uplink panel without signing in again; the id,
+    // which posting uses, never changes.
+    const saved = this.saved();
+    if (saved && ig.username && ig.username !== account.username) {
+      this.save(saved.tokens, { ...account, username: ig.username });
+      this.log(`the account is now @${ig.username}`);
+    }
     return { followers: Number(ig.followers_count ?? 0), media: Number(ig.media_count ?? 0) };
   }
 

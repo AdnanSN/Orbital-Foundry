@@ -488,6 +488,20 @@ describe("YouTube connector", () => {
         /^POST https:\/\/oauth2\.googleapis\.com\/token/,
         () => json({ access_token: "at1", refresh_token: "rt1", expires_in: 3600, scope: "s" }),
       ],
+      // The stats call reads the name too: by then the channel has been renamed.
+      [
+        /channels\?part=snippet%2Cstatistics|channels\?part=snippet,statistics/,
+        () =>
+          json({
+            items: [
+              {
+                id: "UC1",
+                snippet: { title: "OrbitalFoundry" },
+                statistics: { subscriberCount: "5", viewCount: "10", videoCount: "1" },
+              },
+            ],
+          }),
+      ],
       [/channels\?part=snippet/, () => json({ items: [{ id: "UC1", snippet: { title: "OFS" } }] })],
       [
         /^POST https:\/\/www\.googleapis\.com\/upload\/youtube\/v3\/videos/,
@@ -561,6 +575,11 @@ describe("YouTube connector", () => {
     await yt.accessToken();
     const refresh = net.calls.filter((c) => c.url.startsWith("https://oauth2.googleapis.com"));
     expect(String(refresh.at(-1)?.init?.body)).toContain("grant_type=refresh_token");
+
+    // A renamed channel shows its new name once the stats are read.
+    expect(yt.status().channel?.title).toBe("OFS");
+    expect(await yt.channelStats()).toEqual({ subscribers: 5, views: 10, videos: 1 });
+    expect(yt.status().channel).toEqual({ id: "UC1", title: "OrbitalFoundry" });
   });
 });
 
@@ -600,7 +619,8 @@ describe("Instagram connector (Unified Login)", () => {
       [/\/v27\.0\/M1\?/, () => json({ permalink: "https://www.instagram.com/reel/abc/" })],
       [
         new RegExp(`^GET ${G}\\/1789\\?`),
-        () => json({ followers_count: 12, media_count: 3, id: "1789" }),
+        () =>
+          json({ followers_count: 12, media_count: 3, id: "1789", username: "orbitalfoundry1" }),
       ],
     ]);
     const ig = new InstagramConnector({
@@ -666,8 +686,10 @@ describe("Instagram connector (Unified Login)", () => {
     const upload = net.calls.find((c) => c.url.startsWith("https://rupload.facebook.com"));
     const headers = upload?.init?.headers as Record<string, string>;
     expect(headers).toMatchObject({ offset: "0", file_size: "2048", authorization: "OAuth suat" });
-    // The account's numbers come from the account, not /me (the system user, with this token).
+    // The account's numbers come from the account, not /me (the system user, with this token),
+    // and a renamed account shows its new name.
     expect(await ig.account()).toEqual({ followers: 12, media: 3 });
+    expect(ig.status().account).toEqual({ id: "1789", username: "orbitalfoundry1" });
   });
 
   it("knows a 60-day sign-in runs out, and says so when no account was shared", async () => {

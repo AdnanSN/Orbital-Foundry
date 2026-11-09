@@ -355,14 +355,21 @@ export class YouTubeConnector {
   async channelStats(): Promise<{ subscribers: number; views: number; videos: number }> {
     const res = (await this.api(
       "GET",
-      `${API}/channels?part=statistics&mine=true`,
+      `${API}/channels?part=snippet,statistics&mine=true`,
       undefined,
       YOUTUBE_COSTS.list,
     )) as {
       items?: {
+        snippet?: { title?: string };
         statistics?: { subscriberCount?: string; viewCount?: string; videoCount?: string };
       }[];
     };
+    // A renamed channel shows its new name in the Uplink panel without signing in again.
+    const title = res.items?.[0]?.snippet?.title;
+    const saved = this.saved();
+    if (saved?.channel && title && title !== saved.channel.title) {
+      this.save({ ...saved, channel: { ...saved.channel, title } });
+    }
     const s = res.items?.[0]?.statistics;
     return {
       subscribers: Number(s?.subscriberCount ?? 0),
