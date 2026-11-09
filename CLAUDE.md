@@ -24,7 +24,8 @@ tools, licences, free allowances and platform rules, with sources.
 | `npm run studio -- smoke` | Renders the 20-second test short with Kokoro and ElevenLabs (`--voice kokoro` is free) into `data/artifacts/studio/smoke/`. |
 | `npm run uplink -- status` | The Uplink's accounts, posting mode and recent posts, from the running station. `npm run auth:youtube` prints YouTube's sign-in link (`-- connect instagram` or `tiktok` for the others). |
 | `npm run gpu -- status` | The GPU, free disk, ComfyUI and the workflows in `config/gpu/`. `-- bench` times one AI clip per workflow (needs ComfyUI and a model; infra/gpu/README.md). |
-| `npm run station` | Keeps the station server running (restarts, health checks, daily logs). See docs/OPERATIONS.md. |
+| `npm run station` | Keeps the station server running (restarts, health checks, daily logs). See docs/OPERATIONS.md. Never run it from a Claude Code chat: use `npm run up`. |
+| `npm run up` | Starts whatever of the station, the UI and ComfyUI isn't running, through the Windows shell, so it outlives the terminal or chat that ran it. `npm run station:restart` restarts only the station server, to load new server code. |
 | `npm run backup` | Backs up the database and new artifact files now. |
 | `npm run pool:up` | Starts the FreeLLMAPI pool of free model tiers in Docker (`pool:down`, `pool:logs`). See infra/freellmapi/README.md. |
 | `npm run format` | Biome auto-fix and formatting. |
@@ -109,6 +110,11 @@ tools, licences, free allowances and platform rules, with sources.
    server code. Event shapes live in `packages/shared/src/station/events.ts`.
 7. **The station map is data.** Edit `packages/shared/src/station/station.map.json`; the station
    tests check the layout (reachable anchors, open doorways, furniture on floors).
+8. **Start the studio with `npm run up`, never from your own terminal.** Whatever a Claude Code
+   chat's terminal starts (`npm run station`, `npm run client`, `Start-Process`, background
+   commands) stops when the desktop app shuts the idle chat down, which took the studio down on
+   2026-11-09 (D-070). After server code changes, run `npm run station:restart`. Start one-off
+   jobs by handing Explorer a shortcut, as `scripts/up.ps1` does.
 
 ## Conventions
 

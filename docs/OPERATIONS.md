@@ -23,10 +23,19 @@ It is a plain Node script, so nothing is installed as a Windows service.
 station (`npm run station`) and the UI (`npm run client`), each in a minimized window titled
 "Orbital Foundry station" or "Orbital Foundry client", and ComfyUI through
 `C:\ComfyUI\start-comfyui.ps1` (or `ORBITAL_COMFYUI_START`). Anything already running is left
-alone, so it is safe to run by hand too: `powershell -ExecutionPolicy Bypass -File
-scripts\autostart.ps1`. Each run is noted in `data/logs/autostart.log`. Turn it off under
-*Settings → Apps → Startup*, or delete the shortcut. The Startup folder rather than Task Scheduler,
-whose defaults don't start a task on battery and stop it after three days.
+alone. Each run is noted in `data/logs/autostart.log`. Turn it off under *Settings → Apps →
+Startup*, or delete the shortcut. The Startup folder rather than Task Scheduler, whose defaults
+don't start a task on battery and stop it after three days.
+
+**By hand (D-070):** `npm run up` starts whatever of the three isn't running, and
+`npm run station:restart` restarts only the station server, to load new server code (the
+supervisor stays up and starts the fresh one). `npm run up` hands a shortcut to Explorer, which
+runs `scripts/autostart.ps1` the way a log-on does, so nothing it starts belongs to the terminal
+you typed it in. That matters because a process belongs to the process group (a Windows job) of
+whatever started it. On 2026-11-09 the studio had been started from a Claude Code chat's terminal.
+When the desktop app shut that idle chat down, the station, the UI, ComfyUI and a waiting job all
+stopped at once, with nothing in their logs. If they ever stop together like that again, check how
+they were started.
 
 **Keep the laptop awake:** Windows settings only you should change. Under *Settings → System →
 Power & battery → Screen and sleep*, set sleep when plugged in to *Never*. Under *Control Panel →
@@ -116,5 +125,5 @@ without a GPU unchanged.
 ## The 72-hour check
 
 The roadmap's bar for Stage 11 is three days unattended without a crash, and one approval from your
-phone. To run it: start `npm run station`, leave it, then check `data/logs` for restarts,
-*Vault → Operations* for the last backup, and approve one Desk item from Telegram.
+phone. To run it: start it with `npm run up` (or by logging on), leave it, then check `data/logs`
+for restarts, *Vault → Operations* for the last backup, and approve one Desk item from Telegram.

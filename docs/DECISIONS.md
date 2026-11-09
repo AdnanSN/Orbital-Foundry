@@ -1240,3 +1240,22 @@ icon-pack plan was accepted to close its objective. The Forge stays parked.
   the GPU, four AI clips a day at 8.5 minutes each; Instagram and TikTok's own caps of 2 a day. The
   weak spot is Groq on a long-form day: its Developer tier (a few cents a script) would keep every
   script on gpt-oss-120b.
+
+## D-070: The studio is started by the Windows shell (2026-11-09)
+
+- **What happened:** between 22:34 and 23:00 on 9 Nov, with the laptop awake (8 days up), the
+  station, the UI, ComfyUI and the long-form job waiting for 01:00 UTC all stopped at once, with
+  nothing in their logs. They had been started from a Claude Code chat's terminal. On Windows a
+  process belongs to the process group (job object) of whatever started it, and the desktop app
+  shuts an idle chat's Claude Code process down and starts a fresh one when you next write (this
+  one started at 23:00:33, a minute before your message). Everything in the old one's group went
+  with it.
+- **Decision:** only the Windows shell starts the studio, outside any chat or terminal: the
+  Startup-folder shortcut at log-on, `npm run up` by hand (`scripts/up.ps1` hands a shortcut to
+  Explorer, which runs `scripts/autostart.ps1` as a log-on does), and `npm run station:restart` to
+  load new server code (it ends the server under the supervisor, which starts a fresh one).
+  One-off jobs go the same way, as a shortcut handed to Explorer. Checked by listing the chat's
+  group after the restart: none of the studio's processes are in it.
+- **Not WMI or Task Scheduler:** `Win32_Process.Create` also starts processes outside the chat, but
+  as children of the WMI provider host, inside a job of its own with its own limits. A scheduled
+  task would work, but it is more system configuration than a shortcut.

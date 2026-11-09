@@ -1436,3 +1436,6 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     from the 09:00 run, the weekly long-form kept.
   - At log-on, a Startup-folder shortcut runs `scripts/autostart.ps1`: the station, the UI and
     ComfyUI start by themselves, and a running part is left alone (docs/OPERATIONS.md).
+  - The studio went down with the laptop awake. It had been started from a Claude Code chat's
+    terminal, and stopped when the app shut the idle chat down (D-070). Now only the Windows shell
+    starts it: at log-on, `npm run up` by hand, `npm run station:restart` for new server code.

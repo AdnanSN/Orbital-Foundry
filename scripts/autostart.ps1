@@ -1,8 +1,9 @@
 # Starts Orbital Foundry when you log in (docs/OPERATIONS.md): the station under its supervisor
 # and the UI, each in a minimized window you can open or close, and ComfyUI for the GPU lane.
-# Anything already running is left alone, so it is safe to run by hand too:
-#   powershell -ExecutionPolicy Bypass -File scripts\autostart.ps1
-# A shortcut in the Startup folder runs it at log-on (Settings -> Apps -> Startup turns it off).
+# Anything already running is left alone. A shortcut in the Startup folder runs it at log-on
+# (Settings -> Apps -> Startup turns it off). To run it by hand, use `npm run up` (scripts/up.ps1),
+# which hands it to the Windows shell: what it starts belongs to whatever ran it, so started from a
+# Claude Code chat's terminal, it would stop when the app shuts that chat down (D-070).
 param([int]$DelaySeconds = 20)
 
 $repo = Split-Path -Parent $PSScriptRoot

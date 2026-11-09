@@ -17,6 +17,8 @@
     "server": "npm run dev --workspace @orbital/server",
     "start": "npm run start --workspace @orbital/server",
     "station": "node scripts/supervise.mjs",
+    "up": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/up.ps1",
+    "station:restart": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/up.ps1 -Restart",
     "backup": "npm run backup --workspace @orbital/server",
     "pool:up": "docker compose -f infra/freellmapi/docker-compose.yml up -d",
     "pool:down": "docker compose -f infra/freellmapi/docker-compose.yml down",
