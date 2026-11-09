@@ -1216,7 +1216,8 @@ icon-pack plan was accepted to close its objective. The Forge stays parked.
 - **Applied to what's out:** the Venus short's description on YouTube, its record and the
   metadata its Instagram Reel posts from tomorrow.
 - **The handle:** the YouTube channel is now "OrbitalFoundry", handle `@orbitalfoundry1`, and the
-  videos' watermark follows (`handle` in both channel bibles). Instagram is `orbitalfoundry1` too.
-  Both connectors pick up a rename when they read the accounts' numbers (the daily stats), so
-  the Uplink panel shows the new names without signing in again; posting uses the account IDs,
-  which never change.
+  videos' watermark follows (`handle` in both channel bibles). Instagram is `orbitalfoundry1` and TikTok
+  `OrbitalFoundry1` too. The connectors pick up a rename by themselves (YouTube and Instagram
+  when they read the accounts' numbers for the daily stats, TikTok before each draft), so the
+  Uplink panel shows the new names without signing in again; posting uses the account IDs, which
+  never change.

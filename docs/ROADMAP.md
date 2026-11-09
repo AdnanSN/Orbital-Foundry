@@ -1431,4 +1431,4 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     Instagram Reel and the TikTok inbox draft go out at 17:00.
   - Plain descriptions (D-068): no AI-voice line, no sources, credits only where a licence needs
     them; the live Venus video and tomorrow's Instagram caption were fixed. The watermark is now
-    `@orbitalfoundry1`, the new handle on both YouTube and Instagram.
+    `@orbitalfoundry1`, the new name on YouTube, Instagram and TikTok.

@@ -244,6 +244,27 @@ export class TikTokConnector {
     this.log("disconnected");
   }
 
+  /**
+   * The account's current name and picture from TikTok, saved if they changed: a rename shows in
+   * the Uplink panel without signing in again. Uploads go by the open ID, which a rename doesn't
+   * change. Null when not connected.
+   */
+  async refreshAccount(): Promise<TikTokAccount | null> {
+    if (!this.saved()) return null;
+    const account = await this.fetchAccount();
+    // Read again: fetching may have renewed the tokens, and the old copy mustn't overwrite them.
+    const saved = this.saved();
+    if (!saved || !account.openId) return account;
+    const old = saved.account;
+    if (old?.displayName !== account.displayName || old?.avatarUrl !== account.avatarUrl) {
+      this.save(saved.tokens, account);
+      if (old?.displayName && old.displayName !== account.displayName) {
+        this.log(`the account is now ${account.displayName}`);
+      }
+    }
+    return account;
+  }
+
   /** Saves the video and starts sending it to the TikTok inbox; the record updates as it goes. */
   async upload(fileName: string, data: Buffer): Promise<TikTokUpload> {
     if (this.opts.killed?.()) throw new Error("The station kill switch is on.");
@@ -294,6 +315,10 @@ export class TikTokConnector {
   }
 
   private async send(record: TikTokUpload, data: Buffer, type: string): Promise<void> {
+    // TikTok has no stats call here to notice a rename, so each draft checks the account's name.
+    await this.refreshAccount().catch((err: unknown) => {
+      this.log(`the profile didn't refresh: ${String(err)}`);
+    });
     const plan = chunkPlan(data.length);
     const init = (await this.api("POST", "/v2/post/publish/inbox/video/init/", {
       source_info: {

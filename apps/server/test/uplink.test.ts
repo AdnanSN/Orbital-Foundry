@@ -45,6 +45,7 @@ function fakeTikTok(statuses = ["PROCESSING_UPLOAD", "SEND_TO_USER_INBOX"]) {
   const calls: Call[] = [];
   let tokenNo = 0;
   let statusNo = 0;
+  let name = "Orbital Foundry";
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
   const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
@@ -76,7 +77,7 @@ function fakeTikTok(statuses = ["PROCESSING_UPLOAD", "SEND_TO_USER_INBOX"]) {
         data: {
           user: {
             open_id: "open-1",
-            display_name: "Orbital Foundry",
+            display_name: name,
             avatar_url: "https://x/a.jpg",
           },
         },
@@ -100,7 +101,13 @@ function fakeTikTok(statuses = ["PROCESSING_UPLOAD", "SEND_TO_USER_INBOX"]) {
     if (url.endsWith("/v2/oauth/revoke/")) return json({});
     return json({ error: { code: "not_found" } }, 404);
   }) as typeof fetch;
-  return { calls, fetchImpl };
+  return {
+    calls,
+    fetchImpl,
+    rename: (to: string) => {
+      name = to;
+    },
+  };
 }
 
 function connector(opts: { now?: () => number; killed?: () => boolean; statuses?: string[] } = {}) {
@@ -218,6 +225,22 @@ describe("TikTokConnector", () => {
     expect(put?.headers["content-range"]).toBe(`bytes 0-${2 * MB - 1}/${2 * MB}`);
     expect(put?.headers["content-type"]).toBe("video/mp4");
     expect(put?.bytes).toBe(2 * MB);
+  });
+
+  it("picks up a renamed account before each draft", async () => {
+    const { tiktok, rename } = connector();
+    await connect(tiktok);
+    expect(tiktok.status().account?.displayName).toBe("Orbital Foundry");
+    rename("orbitalfoundry1");
+    const record = await tiktok.upload("second.mp4", mp4(1024));
+    await tiktok.settled(record.id);
+    expect(tiktok.status().account).toMatchObject({
+      openId: "open-1",
+      displayName: "orbitalfoundry1",
+    });
+    rename("OrbitalFoundry");
+    expect((await tiktok.refreshAccount())?.displayName).toBe("OrbitalFoundry");
+    expect(tiktok.status().account?.displayName).toBe("OrbitalFoundry");
   });
 
   it("reports TikTok's failure reason", async () => {
