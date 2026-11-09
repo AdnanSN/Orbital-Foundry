@@ -1419,6 +1419,8 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     organization or billing; uploads stay private until the YouTube API audit passes.
   - Meta no longer offers Instagram Login to new apps, so the Instagram connector now uses Unified
     Login: Facebook Login for Business with a configuration, a system-user token that can be set
-    never to expire, and `graph.facebook.com`. 3 tests. Waiting for you: the business portfolio
-    (Meta held a brand-new Facebook account back for an hour), the configuration, and
-    `INSTAGRAM_APP_ID`, `INSTAGRAM_APP_SECRET` and `INSTAGRAM_CONFIG_ID` in `.env`.
+    never to expire, and `graph.facebook.com`. 3 tests. Connected on the first try:
+    @viralshortclipszz through its own portfolio (ViralShoetClips), with a token that never
+    expires and `instagram_content_publish` and `instagram_manage_insights` granted; the
+    account's numbers and the publishing allowance (0 of 100) read back. Sign-in refusals and
+    failures now reach the station log.
