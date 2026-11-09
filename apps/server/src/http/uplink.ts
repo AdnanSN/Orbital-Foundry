@@ -64,12 +64,15 @@ async function finish(
 ) {
   try {
     const result = await run();
+    // The reason goes to the station log: the panel only hears "denied".
+    if (result.error) console.log(`[uplink] ${name} sign-in refused: ${result.error}`);
     const back = new URL(result.returnTo);
     back.searchParams.set("panel", "uplink");
     back.searchParams.set(key, result.error ? "denied" : "connected");
     return reply.redirect(back.toString(), 302);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
+    console.log(`[uplink] ${name} sign-in failed: ${message}`);
     return reply.code(400).type("text/html").send(page(name, message));
   }
 }
