@@ -129,11 +129,11 @@ export class StudioSchedule {
       .filter((c) => c.status === "active")
       .map((c) => {
         const videos = this.deps.videos.videos(c.id).filter((v) => !v.test);
-        const made = new Set(
-          videos
-            .filter((v) => v.status !== "failed" && v.status !== "rejected")
-            .map((v) => v.scriptId),
-        );
+        // A script is done once a video of it exists, rejected ones included: a rejection is the
+        // owner's decision, and a re-edit asked for with a note counts through its new video. (An
+        // approved script whose videos were all rejected once counted as a long-form on its way,
+        // so the schedule would have started nothing.) Only failed renders leave it waiting.
+        const made = new Set(videos.filter((v) => v.status !== "failed").map((v) => v.scriptId));
         let short = 0;
         let long = 0;
         for (const s of this.deps.writers.scripts(c.id)) {

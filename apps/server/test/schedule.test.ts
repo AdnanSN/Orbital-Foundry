@@ -200,6 +200,20 @@ describe("studio schedule", () => {
     expect(fresh.calls.started).toEqual(["long:I-3"]);
   });
 
+  it("treats a script whose video was rejected as done, but one whose render failed as waiting", () => {
+    const rejected = setup({
+      videos: [video("V-4", { scriptId: "S-0004", format: "long", status: "rejected" })],
+      scripts: [script("S-0004", "long", "approved")],
+    });
+    // Rejecting the video was the decision: nothing of S-0004 is on its way any more.
+    expect(rejected.schedule.pipeline()[0]).toMatchObject({ short: 0, long: 0 });
+    const failed = setup({
+      videos: [video("V-5", { scriptId: "S-0005", status: "failed" })],
+      scripts: [script("S-0005", "short", "approved")],
+    });
+    expect(failed.schedule.pipeline()[0]).toMatchObject({ short: 1, long: 0 });
+  });
+
   it("proposes fresh ideas when the backlog runs low", async () => {
     const t = setup({ ideas: [idea("I-9", "long", 6)] });
     await t.schedule.run();
