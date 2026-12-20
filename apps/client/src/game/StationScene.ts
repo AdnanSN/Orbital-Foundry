@@ -46,8 +46,7 @@ interface Door {
 }
 
 const MIN_ZOOM = 0.6;
-/** Screen space (CSS px) taken by the top bar and the crew roster. */
-const UI_TOP = 64;
+/** Screen space (CSS px) taken by the crew roster. The top bar measures itself (`UiState.uiTop`). */
 const UI_BOTTOM = 100;
 /** Below this zoom, name tags and bubbles are too small to read, so they hide. */
 const LABEL_ZOOM = 1.15;
@@ -470,6 +469,11 @@ export class StationScene extends Phaser.Scene implements CameraCommands {
     return this.cam.zoom / this.deps.dpr();
   }
 
+  /** Where the top bar ends (CSS px). It's taller on narrow screens, where it wraps. */
+  private get uiTop(): number {
+    return this.deps.ui.get().uiTop;
+  }
+
   private setCssZoom(z: number, aboutX?: number, aboutY?: number): void {
     const cam = this.cam;
     const px = aboutX ?? cam.width / 2;
@@ -557,10 +561,10 @@ export class StationScene extends Phaser.Scene implements CameraCommands {
   private frame(x: number, y: number, w: number, h: number, pad: number, maxZoom = MAX_ZOOM): void {
     const dpr = this.deps.dpr();
     const vw = this.cam.width / dpr;
-    const vh = Math.max(120, this.cam.height / dpr - UI_TOP - UI_BOTTOM);
+    const vh = Math.max(120, this.cam.height / dpr - this.uiTop - UI_BOTTOM);
     this.setCssZoom(Math.min(maxZoom, vw / (w + pad * 2), vh / (h + pad * 2)));
     // Shift the centre so the rectangle sits in the free band, not under the roster.
-    const shift = (UI_BOTTOM - UI_TOP) / 2 / this.cssZoom;
+    const shift = (UI_BOTTOM - this.uiTop) / 2 / this.cssZoom;
     this.centerOn(x + w / 2, y + h / 2 + shift);
   }
 
@@ -602,7 +606,7 @@ export class StationScene extends Phaser.Scene implements CameraCommands {
       const r = isRoom(initial.focus) ? map.room(initial.focus as string) : null;
       const v = isCrew(initial.focus) ? this.agents.get(initial.focus as string) : null;
       this.setCssZoom(initial.zoom);
-      const shift = (UI_BOTTOM - UI_TOP) / 2 / this.cssZoom;
+      const shift = (UI_BOTTOM - this.uiTop) / 2 / this.cssZoom;
       if (r) this.centerOn((r.x + r.w / 2) * TILE, (r.y + r.h / 2) * TILE + shift);
       else if (v) this.centerOn(v.x, v.y - 8 + shift);
     }
@@ -623,10 +627,10 @@ export class StationScene extends Phaser.Scene implements CameraCommands {
     const dpr = this.deps.dpr();
     const fitZoom = Math.min(
       this.cam.width / dpr / (map.width * TILE + 32),
-      (this.cam.height / dpr - UI_TOP - UI_BOTTOM) / (map.height * TILE + 32),
+      (this.cam.height / dpr - this.uiTop - UI_BOTTOM) / (map.height * TILE + 32),
     );
     this.setCssZoom(Math.max(fitZoom, 1.6));
-    const shift = (UI_BOTTOM - UI_TOP) / 2 / this.cssZoom;
+    const shift = (UI_BOTTOM - this.uiTop) / 2 / this.cssZoom;
     this.centerOn((bridge.x + bridge.w / 2) * TILE, (bridge.y + bridge.h / 2) * TILE + shift);
   }
 

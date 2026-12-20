@@ -1453,3 +1453,7 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
   - A live demo on GitHub Pages (D-072): the Pages workflow builds mock mode into `site/demo/`
     with a link back to the repository, Open Graph tags and a social preview card. The README links
     it at the top, with the station's own 43-second short and five good first issues (#1 to #5).
+  - The top bar fits phones and narrow windows (#3). From 1600 px wide it is one row, as before.
+    From 1024 px the panel buttons sit over the controls. Narrower, the panels fold into a menu
+    that carries the Desk count, and the toolbar drops under the brand. The bar measures its own
+    height (`UiState.uiTop`), so side panels, the toast and the camera's framing stay below it.

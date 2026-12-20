@@ -32,6 +32,11 @@ export interface UiState {
   viewing: string | null;
   /** A short message at the top of the screen. */
   toast: { id: number; text: string } | null;
+  /**
+   * Where the top bar ends, in CSS px from the top of the page. It wraps onto more rows on narrow
+   * screens, so the top bar measures itself; the side panels and the camera's framing keep below it.
+   */
+  uiTop: number;
 }
 
 /** Camera controls the scene registers for the panels' buttons. */
@@ -58,6 +63,7 @@ export class UiStore {
     galleryRoom: "",
     viewing: null,
     toast: null,
+    uiTop: 68,
   };
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly listeners = new Set<() => void>();

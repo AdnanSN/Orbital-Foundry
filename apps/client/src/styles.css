@@ -8,6 +8,8 @@
   --color-dim: #9d98c4;
   --color-gold: #ffd166;
   --color-cyan: #5ff2ff;
+  /* From here the top bar fits on one row, even with the widest status badges. */
+  --breakpoint-3xl: 100rem;
 }
 
 html,

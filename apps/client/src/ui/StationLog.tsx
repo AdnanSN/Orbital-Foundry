@@ -20,7 +20,7 @@ export function StationLog({ ctx }: { ctx: Ctx }) {
   return (
     <>
       {toast && (
-        <div className="absolute top-[72px] left-1/2 -translate-x-1/2 panel rounded-lg px-3 py-1.5 text-ink">
+        <div className="absolute top-[calc(var(--ui-top,68px)_+_4px)] left-1/2 -translate-x-1/2 w-max max-w-[calc(100%_-_24px)] panel rounded-lg px-3 py-1.5 text-ink">
           {toast.text}
         </div>
       )}

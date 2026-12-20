@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SimClock } from "../sim/clock";
 import type { LinkStatus, StationLink } from "../sim/link";
 import type { World } from "../sim/world";
@@ -15,7 +15,7 @@ import { StationLog } from "./StationLog";
 import { StoresPanel } from "./StoresPanel";
 import { StudioPanel } from "./StudioPanel";
 import { ambientTint, muted, play, setMuted } from "./sound";
-import { type UiStore, useUi } from "./store";
+import { type UiState, type UiStore, useUi } from "./store";
 import { ThumbsPanel } from "./ThumbsPanel";
 import { UplinkPanel } from "./UplinkPanel";
 import { VaultPanel } from "./VaultPanel";
@@ -67,12 +67,16 @@ export function App({
   const selection = useUi(ui, (s) => s.selection);
   const panel = useUi(ui, (s) => s.panel);
   const viewing = useUi(ui, (s) => s.viewing);
+  const uiTop = useUi(ui, (s) => s.uiTop);
   const status = useLinkStatus(link);
   const ctx: Ctx = { world, clock, ui, link, now };
   useCues(ctx);
   const tint = ambientTint();
   return (
-    <div className="absolute inset-0 text-[12px] leading-snug">
+    <div
+      className="absolute inset-0 text-[12px] leading-snug"
+      style={{ "--ui-top": `${uiTop}px` } as CSSProperties}
+    >
       {/* Day and night over the station (local time); under the panels, over the map. */}
       <div
         aria-hidden
@@ -111,12 +115,15 @@ export function Button({
   active = false,
   title,
   disabled = false,
+  expanded,
   children,
 }: {
   onClick: () => void;
   active?: boolean;
   title: string;
   disabled?: boolean;
+  /** For a button that opens a menu: whether it's open. */
+  expanded?: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -124,6 +131,7 @@ export function Button({
       type="button"
       title={title}
       aria-label={title}
+      aria-expanded={expanded}
       onClick={onClick}
       disabled={disabled}
       className={`min-w-7 h-7 px-2 rounded-md border text-[12px] cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-default ${
@@ -155,6 +163,92 @@ const STATUS_BADGE: Record<LinkStatus, { label: string; color: string; title: st
   },
 };
 
+type PanelId = NonNullable<UiState["panel"]>;
+
+/** The station's panels, in toolbar order. Below 1024 px wide they fold into the top bar's menu. */
+const PANELS: { id: PanelId; label: string; hint: string; title: string }[] = [
+  {
+    id: "studio",
+    label: "Studio",
+    hint: "Every video from idea to posted",
+    title: "Studio: every video from idea to posted, the budgets and the schedule",
+  },
+  {
+    id: "work",
+    label: "Work",
+    hint: "Objectives and the task board",
+    title: "Objectives and the task board",
+  },
+  {
+    id: "desk",
+    label: "Desk",
+    hint: "Approvals waiting for you",
+    title: "Owner's Desk: results, approvals and escalations waiting for you",
+  },
+  {
+    id: "stores",
+    label: "Stores",
+    hint: "Etsy print-on-demand",
+    title: "Stores: Factory 1's Etsy print-on-demand stores and their listing packages",
+  },
+  {
+    id: "thumbs",
+    label: "Thumbs",
+    hint: "Thumbnails from a brief",
+    title: "Thumbnails: Factory 2 turns a brief into three YouTube thumbnails",
+  },
+  {
+    id: "forge",
+    label: "Forge",
+    hint: "Pixel-art icon packs",
+    title: "Forge: Factory 3 makes consistent pixel-art icon packs",
+  },
+  {
+    id: "vault",
+    label: "Vault",
+    hint: "Money, KPIs and model usage",
+    title: "Vault: money, KPIs, model usage and the weekly plan",
+  },
+  {
+    id: "uplink",
+    label: "Uplink",
+    hint: "Posting and the kill switch",
+    title: "Uplink: the platform accounts, post plans, upload kits and the kill switch",
+  },
+  {
+    id: "gallery",
+    label: "Gallery",
+    hint: "The studio's images",
+    title: "Gallery: the studio's images, the one-click pipeline, approve or reject",
+  },
+  { id: "hire", label: "Hire", hint: "The Recruitment Bay", title: "Recruitment Bay: hire crew" },
+];
+
+/** The red count of Desk items waiting for the owner. */
+function Count({ n }: { n: number }) {
+  return (
+    <span className="ml-1 px-1 rounded bg-[#ff5f6d] text-white text-[10px] font-bold">{n}</span>
+  );
+}
+
+function Divider({ className = "" }: { className?: string }) {
+  return <span className={`w-px h-5 bg-white/15 mx-1 ${className}`} />;
+}
+
+function MenuIcon() {
+  return (
+    <svg aria-hidden="true" width="12" height="10" viewBox="0 0 12 10" className="inline-block">
+      <path d="M0 1h12M0 5h12M0 9h12" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
+/**
+ * The brand on the left, the toolbar on the right. From 1600 px wide it's one row. From 1024 px
+ * the toolbar stacks the panel buttons over the controls. Narrower, the panels fold into a menu
+ * (phones also move the name tags, sound and frame rate there), and the toolbar drops under the
+ * brand when the two don't fit side by side. Pause, speed, zoom and Fit always stay in view.
+ */
 function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: LinkStatus }) {
   const { world, ui, link, now } = ctx;
   const zoom = useUi(ui, (s) => s.zoom);
@@ -163,6 +257,12 @@ function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: 
   const panel = useUi(ui, (s) => s.panel);
   const sim = world.sim;
   const badge = STATUS_BADGE[status];
+  const pending = world.pendingApprovals().length;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [soundOff, setSoundOff] = useState(muted());
+  const barRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
   // Production runs the live lane (D-046); the badge says which one this station is in.
   const [lane, setLane] = useState<"live" | "sandbox">("sandbox");
   useEffect(() => {
@@ -172,33 +272,80 @@ function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: 
       .then(setLane)
       .catch(() => {});
   }, [link, status]);
+  // However many rows the bar wraps onto, the side panels and the camera keep clear of it.
+  useLayoutEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const measure = () => ui.set({ uiTop: Math.round(bar.getBoundingClientRect().bottom) });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [ui]);
+  // The menu closes on Escape or a tap anywhere outside it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (!menuRef.current?.contains(target) && !toggleRef.current?.contains(target)) {
+        setMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
   const run = (change: { paused?: boolean; speed?: number }) => {
     link.commands.setSim(change).catch((err: unknown) => ui.toast(String(err)));
   };
+  const open = (id: PanelId) => ui.set({ panel: panel === id ? null : id });
+  const toggleSound = () => {
+    setMuted(!soundOff);
+    setSoundOff(!soundOff);
+    if (soundOff) play("done");
+  };
+  const names = (
+    <Button
+      title="Show name tags"
+      onClick={() => ui.set({ showNames: !showNames })}
+      active={showNames}
+    >
+      Names
+    </Button>
+  );
   return (
-    <div className="absolute top-3 left-3 right-3 flex items-start justify-between gap-3 pointer-events-none">
-      <div className="panel rounded-xl px-4 py-2.5 flex items-center gap-3">
-        <div>
+    <div
+      ref={barRef}
+      className="absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-3 pointer-events-none"
+    >
+      <div className="panel rounded-xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center gap-x-2 sm:gap-x-3 gap-y-1.5 max-w-full">
+        <div className="whitespace-nowrap">
           <div className="font-bold tracking-[0.2em] text-[14px] text-gold">ORBITAL FOUNDRY</div>
           <div className="text-dim text-[11px]">{stationTime(now)}</div>
         </div>
         {REPO_URL ? null : lane === "live" ? (
           <span
-            className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-widest border border-[#ff9f43]/60 text-[#ff9f43] bg-[#ff9f43]/10"
+            className="whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-bold tracking-widest border border-[#ff9f43]/60 text-[#ff9f43] bg-[#ff9f43]/10"
             title="Production: the live lane. Real work for real customers; every external action waits for your approval."
           >
             PRODUCTION
           </span>
         ) : (
           <span
-            className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-widest border border-cyan/40 text-cyan bg-cyan/10"
+            className="whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-bold tracking-widest border border-cyan/40 text-cyan bg-cyan/10"
             title="Sandbox lane: nothing here reaches customers or marketplaces"
           >
             SANDBOX
           </span>
         )}
         <span
-          className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-widest border"
+          className="whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-bold tracking-widest border"
           style={{
             color: badge.color,
             borderColor: `${badge.color}66`,
@@ -220,124 +367,108 @@ function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: 
           </a>
         )}
       </div>
-      <div className="panel rounded-xl px-2.5 py-2 flex items-center gap-1.5">
-        <Button
-          title="Studio: every video from idea to posted, the budgets and the schedule"
-          onClick={() => ui.set({ panel: panel === "studio" ? null : "studio" })}
-          active={panel === "studio"}
-        >
-          Studio
-        </Button>
-        <Button
-          title="Objectives and the task board"
-          onClick={() => ui.set({ panel: panel === "work" ? null : "work" })}
-          active={panel === "work"}
-        >
-          Work
-        </Button>
-        <Button
-          title="Owner's Desk: results, approvals and escalations waiting for you"
-          onClick={() => ui.set({ panel: panel === "desk" ? null : "desk" })}
-          active={panel === "desk"}
-        >
-          Desk
-          {world.pendingApprovals().length > 0 && (
-            <span className="ml-1 px-1 rounded bg-[#ff5f6d] text-white text-[10px] font-bold">
-              {world.pendingApprovals().length}
-            </span>
-          )}
-        </Button>
-        <Button
-          title="Stores: Factory 1's Etsy print-on-demand stores and their listing packages"
-          onClick={() => ui.set({ panel: panel === "stores" ? null : "stores" })}
-          active={panel === "stores"}
-        >
-          Stores
-        </Button>
-        <Button
-          title="Thumbnails: Factory 2 turns a brief into three YouTube thumbnails"
-          onClick={() => ui.set({ panel: panel === "thumbs" ? null : "thumbs" })}
-          active={panel === "thumbs"}
-        >
-          Thumbs
-        </Button>
-        <Button
-          title="Forge: Factory 3 makes consistent pixel-art icon packs"
-          onClick={() => ui.set({ panel: panel === "forge" ? null : "forge" })}
-          active={panel === "forge"}
-        >
-          Forge
-        </Button>
-        <Button
-          title="Vault: money, KPIs, model usage and the weekly plan"
-          onClick={() => ui.set({ panel: panel === "vault" ? null : "vault" })}
-          active={panel === "vault"}
-        >
-          Vault
-        </Button>
-        <Button
-          title="Uplink: the platform accounts, post plans, upload kits and the kill switch"
-          onClick={() => ui.set({ panel: panel === "uplink" ? null : "uplink" })}
-          active={panel === "uplink"}
-        >
-          Uplink
-        </Button>
-        <Button
-          title="Gallery: the studio's images, the one-click pipeline, approve or reject"
-          onClick={() => ui.set({ panel: panel === "gallery" ? null : "gallery" })}
-          active={panel === "gallery"}
-        >
-          Gallery
-        </Button>
-        <Button
-          title="Recruitment Bay: hire crew"
-          onClick={() => ui.set({ panel: panel === "hire" ? null : "hire" })}
-          active={panel === "hire"}
-        >
-          Hire
-        </Button>
-        <span className="w-px h-5 bg-white/15 mx-1" />
-        <Button
-          title={sim.paused ? "Resume" : "Pause"}
-          onClick={() => run({ paused: !sim.paused })}
-          active={sim.paused}
-        >
-          {sim.paused ? "▶" : "❚❚"}
-        </Button>
-        {[1, 2, 4].map((s) => (
+      <div className="panel ml-auto max-w-full rounded-xl px-1.5 sm:px-2.5 py-2 flex flex-wrap items-center justify-end gap-1 sm:gap-1.5 lg:flex-col lg:flex-nowrap lg:items-end 3xl:flex-row 3xl:items-center">
+        <div ref={toggleRef} className="lg:hidden">
           <Button
-            key={s}
-            title={`Speed ${s}×`}
-            onClick={() => run({ paused: false, speed: s })}
-            active={!sim.paused && sim.speed === s}
+            title="Menu: the station's panels"
+            onClick={() => setMenuOpen(!menuOpen)}
+            active={menuOpen}
+            expanded={menuOpen}
           >
-            {s}×
+            <MenuIcon />
+            <span className="hidden sm:inline"> Menu</span>
+            {pending > 0 && <Count n={pending} />}
           </Button>
-        ))}
-        <span className="w-px h-5 bg-white/15 mx-1" />
-        <Button title="Zoom out (−)" onClick={() => ui.camera?.zoomBy(0.8)}>
-          −
-        </Button>
-        <span className="w-11 text-center text-dim tabular-nums">{Math.round(zoom * 100)}%</span>
-        <Button title="Zoom in (+)" onClick={() => ui.camera?.zoomBy(1.25)}>
-          +
-        </Button>
-        <Button title="Fit the whole station (F)" onClick={() => ui.camera?.fit()}>
-          Fit
-        </Button>
-        <Button
-          title="Show name tags"
-          onClick={() => ui.set({ showNames: !showNames })}
-          active={showNames}
-        >
-          Names
-        </Button>
-        <SoundToggle />
-        <span className="w-px h-5 bg-white/15 mx-1" />
-        <span className="text-dim tabular-nums w-14 text-right" title="Frames per second">
-          {fps > 0 ? fps : "–"} fps
-        </span>
+        </div>
+        <div className="hidden lg:flex flex-wrap items-center justify-end gap-1.5">
+          {PANELS.map((p) => (
+            <Button key={p.id} title={p.title} onClick={() => open(p.id)} active={panel === p.id}>
+              {p.label}
+              {p.id === "desk" && pending > 0 && <Count n={pending} />}
+            </Button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-end gap-1 sm:gap-1.5">
+          <Divider className="hidden sm:block lg:hidden 3xl:block" />
+          <Button
+            title={sim.paused ? "Resume" : "Pause"}
+            onClick={() => run({ paused: !sim.paused })}
+            active={sim.paused}
+          >
+            {sim.paused ? "▶" : "❚❚"}
+          </Button>
+          {[1, 2, 4].map((s) => (
+            <Button
+              key={s}
+              title={`Speed ${s}×`}
+              onClick={() => run({ paused: false, speed: s })}
+              active={!sim.paused && sim.speed === s}
+            >
+              {s}×
+            </Button>
+          ))}
+          <Divider className="hidden sm:block" />
+          <Button title="Zoom out (−)" onClick={() => ui.camera?.zoomBy(0.8)}>
+            −
+          </Button>
+          <span className="hidden sm:inline-block w-11 text-center text-dim tabular-nums">
+            {Math.round(zoom * 100)}%
+          </span>
+          <Button title="Zoom in (+)" onClick={() => ui.camera?.zoomBy(1.25)}>
+            +
+          </Button>
+          <Button title="Fit the whole station (F)" onClick={() => ui.camera?.fit()}>
+            Fit
+          </Button>
+          <div className="hidden sm:contents">
+            {names}
+            <SoundToggle off={soundOff} onToggle={toggleSound} />
+            <Divider />
+            <span className="text-dim tabular-nums w-14 text-right" title="Frames per second">
+              {fps > 0 ? fps : "–"} fps
+            </span>
+          </div>
+        </div>
       </div>
+      {menuOpen && (
+        <nav
+          ref={menuRef}
+          aria-label="Station menu"
+          className="panel lg:hidden absolute right-0 top-[calc(100%_+_8px)] z-20 w-[min(300px,100%)] max-h-[calc(100dvh_-_var(--ui-top,68px)_-_20px)] overflow-y-auto rounded-xl p-1.5"
+        >
+          {PANELS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              title={p.title}
+              onClick={() => {
+                open(p.id);
+                setMenuOpen(false);
+              }}
+              className={`w-full flex items-center gap-2 h-9 px-2.5 rounded-md border text-left cursor-pointer transition-colors ${
+                panel === p.id
+                  ? "bg-cyan/20 border-cyan/60 text-cyan"
+                  : "border-transparent text-ink hover:bg-white/10"
+              }`}
+            >
+              <span className="w-14 shrink-0 font-bold">{p.label}</span>
+              <span className="min-w-0 truncate text-[11px] text-dim">{p.hint}</span>
+              {p.id === "desk" && pending > 0 && (
+                <span className="ml-auto">
+                  <Count n={pending} />
+                </span>
+              )}
+            </button>
+          ))}
+          <div className="sm:hidden mt-1.5 pt-1.5 px-1 border-t border-white/10 flex items-center gap-1.5">
+            {names}
+            <SoundToggle off={soundOff} onToggle={toggleSound} />
+            <span className="ml-auto text-dim tabular-nums" title="Frames per second">
+              {fps > 0 ? fps : "–"} fps
+            </span>
+          </div>
+        </nav>
+      )}
     </div>
   );
 }
@@ -426,16 +557,11 @@ function useCues(ctx: Ctx): void {
   }, [now]);
 }
 
-function SoundToggle() {
-  const [off, setOff] = useState(muted());
+function SoundToggle({ off, onToggle }: { off: boolean; onToggle: () => void }) {
   return (
     <Button
       title={off ? "Sounds are off" : "Sounds on (quiet from 23:00 to 07:00)"}
-      onClick={() => {
-        setMuted(!off);
-        setOff(!off);
-        if (off) play("done");
-      }}
+      onClick={onToggle}
       active={!off}
     >
       {off ? "🔇" : "🔊"}

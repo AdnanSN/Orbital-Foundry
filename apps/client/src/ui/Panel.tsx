@@ -17,7 +17,7 @@ export function Panel({
   return (
     <aside
       aria-label={title}
-      className="panel absolute right-3 top-[76px] w-[320px] max-h-[calc(100%-200px)] overflow-y-auto overflow-x-hidden rounded-xl"
+      className="panel absolute right-3 top-[calc(var(--ui-top,68px)_+_8px)] w-[min(320px,calc(100%_-_24px))] max-h-[calc(100%_-_var(--ui-top,68px)_-_132px)] overflow-y-auto overflow-x-hidden rounded-xl"
       style={{ borderTopColor: accent, borderTopWidth: 3 }}
     >
       <div className="sticky top-0 bg-panel/95 px-3 pt-3 pb-2 border-b border-white/10 flex items-start justify-between gap-2">
