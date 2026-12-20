@@ -98,10 +98,9 @@ flowchart TB
         direction LR
         S["🔍 Screening Room<br/>QA and policy checks"] --> A2{{"✅ You approve<br/>the cut and post plan"}}
         A2 --> U["📡 Uplink<br/>YouTube, TikTok, Instagram"]
-        U --> V["📊 Vault<br/>stats and the weekly retro"]
+        U --> V["📊 Vault<br/>stats, and a weekly retro<br/>that tunes the next ideas"]
     end
     make --> ship
-    ship -. "the retro tunes the next ideas" .-> make
 ```
 
 1. **Trend Lab.** Scout pulls Google Trends, Wikipedia's most-read articles and YouTube's
