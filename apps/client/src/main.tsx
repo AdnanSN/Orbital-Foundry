@@ -17,8 +17,12 @@ import "./styles.css";
  *
  * URL options: ?mock=1, ?seed=N and ?warp=SECONDS (mock runs), ?speed=1|2|4,
  * ?focus=ID and ?select=ID (a crew or room id), ?zoom=N, ?follow=1, ?view=sprites (sprite sheet).
+ *
+ * The public demo (a static build on GitHub Pages, VITE_DEMO=1) has no station server, so it
+ * always runs mock mode.
  */
 const params = new URLSearchParams(window.location.search);
+const demo = import.meta.env.VITE_DEMO === "1";
 const uiRoot = document.getElementById("ui");
 const gameRoot = document.getElementById("game");
 if (!uiRoot || !gameRoot) throw new Error("index.html is missing #ui or #game");
@@ -32,7 +36,7 @@ if (params.get("view") === "sprites") {
   );
 } else {
   const map = getStationMap();
-  const mock = params.get("mock") === "1";
+  const mock = demo || params.get("mock") === "1";
   const seed = Number(params.get("seed") ?? Math.floor(Math.random() * 1_000_000));
   const clock = new SimClock(0);
   const world = new World(map);
@@ -54,6 +58,8 @@ if (params.get("view") === "sprites") {
     link.start();
   }
   const ui = new UiStore();
+  if (demo)
+    ui.toast("Live demo: the crew runs on a local simulation. Click anyone to follow them.");
   // Back from a platform sign-in (?panel=uplink&youtube=connected|denied): reopen the Uplink.
   if (params.get("panel") === "uplink") {
     ui.set({ panel: "uplink" });

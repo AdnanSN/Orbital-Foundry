@@ -1450,3 +1450,6 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     café banter, the Bridge's objectives, and a script, a phone and a clapperboard on the Writers'
     Room desks. New installs seed the same titles; a running station keeps its saved crew. The
     README media were re-captured.
+  - A live demo on GitHub Pages (D-072): the Pages workflow builds mock mode into `site/demo/`
+    with a link back to the repository, Open Graph tags and a social preview card. The README links
+    it at the top, with the station's own 43-second short and five good first issues (#1 to #5).

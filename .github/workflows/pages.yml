@@ -1,11 +1,19 @@
 # Publishes site/ (the studio's website, privacy policy, terms and data-deletion page) to GitHub
-# Pages. One-time setup: repo Settings → Pages → Source: "GitHub Actions".
+# Pages, with the client's mock mode built into site/demo/ as a live demo: no server, no keys.
+# One-time setup: repo Settings → Pages → Source: "GitHub Actions".
 name: Studio website
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths:
+      - "site/**"
+      - "apps/client/**"
+      - "packages/shared/**"
+      - "docs/media/social-preview.png"
+      - "docs/media/station-short.mp4"
+      - "package-lock.json"
+      - ".github/workflows/pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -25,7 +33,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Install scripts fetch FFmpeg, browsers and native modules that the demo doesn't need.
+      - run: npm ci --ignore-scripts
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Build the demo
+        run: npm run build --workspace @orbital/client -- --base=./
+        env:
+          VITE_DEMO: "1"
+          VITE_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          DEMO_URL: ${{ steps.pages.outputs.base_url }}/demo/
+      - name: Add the demo to the site
+        run: |
+          cp -r apps/client/dist site/demo
+          cp docs/media/social-preview.png site/demo/social.png
+          cp docs/media/station-short.mp4 site/demo/station-short.mp4
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

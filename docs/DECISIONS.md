@@ -1278,3 +1278,22 @@ icon-pack plan was accepted to close its objective. The Forge stays parked.
   ffmpeg-static from `node_modules`), so they show no account data. The Studio, Desk and Uplink
   panels need the server, which would resume production and posting, so they aren't pictured.
 - **Everything committed is published:** CLAUDE.md now says so next to the rule on secrets.
+
+## D-072: A public demo on GitHub Pages, and the station's own short (2026-12-20)
+
+- **Decision:** the Pages workflow also builds the client's mock mode into `site/demo/`, so anyone
+  can try the station at https://adnansn.github.io/Orbital-Foundry/demo/ with nothing installed.
+  The build sets `VITE_DEMO=1`, which forces mock mode, shows a welcome toast and swaps the lane
+  badge for a link to the repository (`VITE_REPO_URL`). `DEMO_URL` adds Open Graph tags whose image
+  is `docs/media/social-preview.png`, the same card as the repository's social preview.
+- **Nothing private ships:** mock mode never opens the WebSocket or calls the server, and the client
+  never reads `.env` (rule 6); the built bundle was checked for key-like strings. The site's other
+  pages, written for the platforms' app reviews, are unchanged.
+- **Install scripts are skipped** (`npm ci --ignore-scripts`): they fetch FFmpeg, browsers and
+  native modules the demo doesn't need. The lockfile already has the Linux builds of the bundler.
+- **The short** (`docs/media/station-short.mp4`, served from `/demo/station-short.mp4`) used the
+  Edit Bay's toolchain in the live lane: Kokoro voice-over, captions, the synthesized music bed,
+  HyperFrames, -14 LUFS and the screening checks, which it passed. The script was written by hand,
+  not by the Writers' Room, and the footage is the demo in headless Chrome, so the README says both
+  rather than calling it agent-made. It was not posted to the channel: that is the owner's call at
+  the Desk, like any post (D-059).

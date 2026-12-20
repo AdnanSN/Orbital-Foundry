@@ -137,6 +137,9 @@ export function Button({
   );
 }
 
+/** Set in the public demo build: the top bar links back to the repository. */
+const REPO_URL: string | undefined = import.meta.env.VITE_REPO_URL || undefined;
+
 const STATUS_BADGE: Record<LinkStatus, { label: string; color: string; title: string }> = {
   online: { label: "ONLINE", color: "#69e08a", title: "Connected to the station server" },
   connecting: { label: "CONNECTING", color: "#ffd166", title: "Connecting to the station server" },
@@ -179,7 +182,7 @@ function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: 
           <div className="font-bold tracking-[0.2em] text-[14px] text-gold">ORBITAL FOUNDRY</div>
           <div className="text-dim text-[11px]">{stationTime(now)}</div>
         </div>
-        {lane === "live" ? (
+        {REPO_URL ? null : lane === "live" ? (
           <span
             className="px-2 py-0.5 rounded-md text-[10px] font-bold tracking-widest border border-[#ff9f43]/60 text-[#ff9f43] bg-[#ff9f43]/10"
             title="Production: the live lane. Real work for real customers; every external action waits for your approval."
@@ -205,6 +208,17 @@ function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: 
         >
           {badge.label}
         </span>
+        {REPO_URL && (
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="whitespace-nowrap px-2 py-0.5 rounded-md text-[10px] font-bold tracking-widest border border-gold/60 text-gold bg-gold/10 hover:bg-gold/20"
+            title="Get the code: open source under MIT"
+          >
+            ★ GITHUB
+          </a>
+        )}
       </div>
       <div className="panel rounded-xl px-2.5 py-2 flex items-center gap-1.5">
         <Button

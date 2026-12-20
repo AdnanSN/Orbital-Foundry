@@ -13,6 +13,11 @@ You approve what goes out. It can all run on free tiers.
 [![Built with Claude Code](https://img.shields.io/badge/built%20with-Claude%20Code-d97757?style=flat-square)](https://claude.com/claude-code)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-2ea44f?style=flat-square)](#contributing)
 
+### [▶ Try the live demo](https://adnansn.github.io/Orbital-Foundry/demo/)
+
+<sub>It runs in your browser, with nothing to install and no keys. Or
+<a href="https://adnansn.github.io/Orbital-Foundry/demo/station-short.mp4">watch the station's 43-second short</a>.</sub>
+
 [Try it in two minutes](#try-it-in-two-minutes) ·
 [How a video gets made](#how-a-video-gets-made) ·
 [Can it make money?](#can-it-make-money) ·
@@ -57,7 +62,9 @@ official APIs.
 
 ## Try it in two minutes
 
-No keys, no server. The crew runs on a local simulation.
+No keys, no server. The crew runs on a local simulation. Quickest of all, the
+**[live demo](https://adnansn.github.io/Orbital-Foundry/demo/)** is the same mock mode on GitHub
+Pages. To run it yourself:
 
 ```bash
 git clone https://github.com/AdnanSN/Orbital-Foundry.git
@@ -121,6 +128,19 @@ flowchart TB
 
 A daily run at 09:00 keeps three days of videos in the pipeline. Your job is a few minutes at the
 Owner's Desk.
+
+### The station's own short
+
+<a href="https://adnansn.github.io/Orbital-Foundry/demo/station-short.mp4"><img src="docs/media/station-short.jpg" alt="The first frame of the short: '9 AI agents run this channel' over the station, with a play button" width="270" align="right"></a>
+
+A 43-second vertical short about the station, made with the Edit Bay's own toolchain: a Kokoro
+voice-over with word-timed captions, a music bed synthesized in code, a HyperFrames render brought to
+-14 LUFS, and the Screening Room's checks. The script was written by hand rather than by the
+Writers' Room, and the footage is the live demo, captured in headless Chrome.
+[Watch it](https://adnansn.github.io/Orbital-Foundry/demo/station-short.mp4) or
+[download the MP4](docs/media/station-short.mp4).
+
+<br clear="right">
 
 ## Can it make money?
 
@@ -271,6 +291,10 @@ Issues and pull requests are welcome. [CLAUDE.md](CLAUDE.md) doubles as the cont
 layout, the commands and the rules the codebase keeps (lanes, models as data, approvals for anything
 external). Run `npm run check` before you open a PR, and record new decisions in
 [docs/DECISIONS.md](docs/DECISIONS.md).
+
+New here? The
+[good first issues](https://github.com/AdnanSN/Orbital-Foundry/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)
+need no API keys: `npm install`, `npm run client`, and open `?mock=1`.
 
 ## Use it responsibly
 
