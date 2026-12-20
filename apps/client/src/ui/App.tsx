@@ -172,6 +172,25 @@ function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: 
       .then(setLane)
       .catch(() => {});
   }, [link, status]);
+  const [parkedOpen, setParkedOpen] = useState(false);
+  const parkedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!parkedOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (parkedRef.current && !parkedRef.current.contains(e.target as Node)) {
+        setParkedOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setParkedOpen(false);
+    };
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [parkedOpen]);
   const run = (change: { paused?: boolean; speed?: number }) => {
     link.commands.setSim(change).catch((err: unknown) => ui.toast(String(err)));
   };
@@ -248,25 +267,11 @@ function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: 
           )}
         </Button>
         <Button
-          title="Stores: Factory 1's Etsy print-on-demand stores and their listing packages"
-          onClick={() => ui.set({ panel: panel === "stores" ? null : "stores" })}
-          active={panel === "stores"}
-        >
-          Stores
-        </Button>
-        <Button
           title="Thumbnails: Factory 2 turns a brief into three YouTube thumbnails"
           onClick={() => ui.set({ panel: panel === "thumbs" ? null : "thumbs" })}
           active={panel === "thumbs"}
         >
           Thumbs
-        </Button>
-        <Button
-          title="Forge: Factory 3 makes consistent pixel-art icon packs"
-          onClick={() => ui.set({ panel: panel === "forge" ? null : "forge" })}
-          active={panel === "forge"}
-        >
-          Forge
         </Button>
         <Button
           title="Vault: money, KPIs, model usage and the weekly plan"
@@ -296,6 +301,42 @@ function TopBar({ ctx, seed, status }: { ctx: Ctx; seed: number | null; status: 
         >
           Hire
         </Button>
+        <div ref={parkedRef} className="relative">
+          <Button
+            title="Parked factories: Stores (Etsy) and Forge (icon packs)"
+            onClick={() => setParkedOpen((open) => !open)}
+            active={parkedOpen || panel === "stores" || panel === "forge"}
+          >
+            Parked ▾
+          </Button>
+          {parkedOpen && (
+            <div
+              role="menu"
+              className="panel absolute right-0 top-full mt-1.5 min-w-[130px] rounded-lg p-1 flex flex-col gap-1 z-30 shadow-lg"
+            >
+              <Button
+                title="Stores: Factory 1's Etsy print-on-demand stores and their listing packages"
+                onClick={() => {
+                  ui.set({ panel: panel === "stores" ? null : "stores" });
+                  setParkedOpen(false);
+                }}
+                active={panel === "stores"}
+              >
+                Stores
+              </Button>
+              <Button
+                title="Forge: Factory 3 makes consistent pixel-art icon packs"
+                onClick={() => {
+                  ui.set({ panel: panel === "forge" ? null : "forge" });
+                  setParkedOpen(false);
+                }}
+                active={panel === "forge"}
+              >
+                Forge
+              </Button>
+            </div>
+          )}
+        </div>
         <span className="w-px h-5 bg-white/15 mx-1" />
         <Button
           title={sim.paused ? "Resume" : "Pause"}
