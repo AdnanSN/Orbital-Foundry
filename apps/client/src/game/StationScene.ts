@@ -118,13 +118,13 @@ export class StationScene extends Phaser.Scene implements CameraCommands {
     this.highlight = this.add.graphics().setDepth(5);
     this.worldLayer.add(this.highlight);
 
-    // Crew views are created as crew appear in the world (snapshot, hires).
-    this.syncViews();
-
     this.setupInput();
     this.scale.on(Phaser.Scale.Events.RESIZE, () => this.layout());
     this.layout();
     this.home();
+
+    // Crew views are created as crew appear in the world (snapshot, hires).
+    this.syncViews();
     ui.camera = this;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       if (ui.camera === this) ui.camera = null;
@@ -324,6 +324,11 @@ export class StationScene extends Phaser.Scene implements CameraCommands {
         },
         this.overlayLayer,
       );
+    }
+
+    if (!this.initialApplied && world.crew.size > 0) {
+      this.initialApplied = true;
+      this.applyInitialView();
     }
 
     this.separateBubbles();
@@ -586,10 +591,6 @@ export class StationScene extends Phaser.Scene implements CameraCommands {
         view.destroy();
         this.agents.delete(id);
       }
-    }
-    if (!this.initialApplied && world.crew.size > 0) {
-      this.initialApplied = true;
-      this.applyInitialView();
     }
   }
 
