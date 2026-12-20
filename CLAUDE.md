@@ -103,7 +103,8 @@ tools, licences, free allowances and platform rules, with sources.
    customers, spending money. Publishing is a dry run unless `PRINTIFY_MODE=live`, and the kill
    switch (`POST /api/kill`) stops it all. Channel posts go through the platforms' official APIs
    only, never browser automation (D-051), and are a dry run unless `PUBLISH_MODE=live` (D-059).
-4. **Secrets** live only in `.env`, which is git-ignored. Never print, log or commit keys.
+4. **Secrets** live only in `.env`, which is git-ignored. Never print, log or commit keys. The
+   repository is public and MIT-licensed (D-071), so anything committed is published.
 5. **Free tiers are scarce.** Every model call goes through a `ProviderGate` and is logged to
    `llm_calls`. Tests use fakes (`apps/server/test/helpers.ts`).
 6. **The client only renders station events.** It never calls models, reads `.env` or imports

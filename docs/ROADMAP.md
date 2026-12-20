@@ -31,12 +31,12 @@ At the end of each stage: tick its boxes, add a line to the Session Log (§14), 
 | 12 | Studio prep: accounts and keys | you, ~1–2 hours | 🟡 TikTok in review, ElevenLabs and Pixabay set; YouTube and Instagram wait |
 | 13 | Studio core: media router, voice-over, captions, render | 1 session | ✅ done (`npm run studio -- smoke`) |
 | 14 | Visual sources: stock library, camera moves, music | 1 session | ✅ done (`npm run studio -- sources`); depth parallax and ACE-Step later |
-| 15 | Writers' Room: channel bible, ideas, research, scripts | 1 session | ⬜ |
-| 16 | Edit Bay: script to finished video, screening, preview approval | 1–2 sessions | ⬜ |
-| 17 | Uplink: posting to YouTube, TikTok and Instagram | 1 session | ⬜ |
-| 18 | GPU lane: AI video clips, local and on free cloud credits | 1 session | ⬜ |
-| 19 | Analytics and the learning loop | 1 session | ⬜ |
-| 20 | Studio makeover and a 7-day unattended run | 1 session | ⬜ |
+| 15 | Writers' Room: channel bible, ideas, research, scripts | 1 session | ✅ done |
+| 16 | Edit Bay: script to finished video, screening, preview approval | 1–2 sessions | ✅ done |
+| 17 | Uplink: posting to YouTube, TikTok and Instagram | 1 session | ✅ done; posting live since 2026-11-10 (D-067) |
+| 18 | GPU lane: AI video clips, local and on free cloud credits | 1 session | ✅ done; AI clips on the laptop's GPU (D-065) |
+| 19 | Analytics and the learning loop | 1 session | ✅ done |
+| 20 | Studio makeover and a 7-day unattended run | 1 session | 🟡 Studio panel and always-on schedule done, room makeover partly; the 7-day run needs you |
 
 Stages 0 to 11 built the station, the router, the crew and the ops, and the studio reuses all of it.
 The studio stages run in the order 13 → 14 → 16 → 19 → 20. Stage 12 is yours, alongside 13.
@@ -1439,3 +1439,9 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
   - The studio went down with the laptop awake. It had been started from a Claude Code chat's
     terminal, and stopped when the app shut the idle chat down (D-070). Now only the Windows shell
     starts it: at log-on, `npm run up` by hand, `npm run station:restart` for new server code.
+- **2026-12-20:** Open source under MIT (D-071).
+  - `LICENSE` (MIT) and a new README that pitches the studio: a hero GIF and screenshots from mock
+    mode (`docs/media/`), how a video gets made, an honest section on making money, the crew,
+    setup, costs, the architecture and the backlog.
+  - A scan of every commit on every branch found no keys or tokens before anything was pushed.
+  - The status table shows Stages 15 to 20 as built, as their ticked boxes already did.

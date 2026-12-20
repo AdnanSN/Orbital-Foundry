@@ -1259,3 +1259,22 @@ icon-pack plan was accepted to close its objective. The Forge stays parked.
 - **Not WMI or Task Scheduler:** `Win32_Process.Create` also starts processes outside the chat, but
   as children of the WMI provider host, inside a job of its own with its own limits. A scheduled
   task would work, but it is more system configuration than a shortcut.
+
+## D-071: Open source under MIT (2026-12-20)
+
+- **Decision:** the code is open source under the MIT licence (`LICENSE`). The GitHub repository was
+  already public, for the website on GitHub Pages, but had no licence, which left it all rights
+  reserved.
+- **Why MIT:** the README offers the station as a tool anyone can use to run a channel, including
+  one that earns money, and MIT allows that with the fewest conditions. Third-party models, voices,
+  footage and APIs keep their own terms, and the README says so.
+- **Checked first:** a scan of every commit on every branch found no keys or tokens; `.env` and
+  `data/` (the database, artifacts and the platform tokens in `data/secrets/`) have never been
+  committed. The only images in the repository are the station's own screenshots, so nothing
+  third-party is relicensed.
+- **The README sells the tool, not results:** it describes what the studio does, links the policy
+  and threshold rules instead of quoting numbers that change, and says plainly that it promises no
+  views or income. Its media come from mock mode in headless Chrome (puppeteer-core and
+  ffmpeg-static from `node_modules`), so they show no account data. The Studio, Desk and Uplink
+  panels need the server, which would resume production and posting, so they aren't pictured.
+- **Everything committed is published:** CLAUDE.md now says so next to the rule on secrets.

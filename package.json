@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "An always-on pixel-art space station where AI agents run a faceless video channel studio.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.12"
