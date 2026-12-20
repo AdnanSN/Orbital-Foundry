@@ -188,7 +188,7 @@ function RoomDetails({ ctx, id, tasks }: { ctx: Ctx; id: string; tasks: Task[] }
             <Stat label="On break" value={states.filter((s) => s === "coffee").length} />
           </div>
           <div className="mt-1.5 text-dim text-[11px]">
-            Objectives (mock): 3 listings per store · 3 thumbnail variants · 1 icon pack.
+            Objectives (mock): 2 shorts a day · a long-form on Saturdays · 3 days in the pipeline.
           </div>
         </Section>
       );
@@ -221,7 +221,13 @@ function RoomDetails({ ctx, id, tasks }: { ctx: Ctx; id: string; tasks: Task[] }
     case "airlock":
       return (
         <Section title="Hiring">
-          <div className="text-dim text-[11px]">The Recruitment Bay arrives in Stage 3.</div>
+          <button
+            type="button"
+            onClick={() => ctx.ui.set({ panel: "hire" })}
+            className="text-cyan hover:underline cursor-pointer text-[11px]"
+          >
+            Open the Recruitment Bay
+          </button>
         </Section>
       );
     default:
@@ -237,9 +243,9 @@ function RoomDetails({ ctx, id, tasks }: { ctx: Ctx; id: string; tasks: Task[] }
           </div>
           {id === "factory-1" && (
             <ul className="mt-1.5 space-y-0.5 text-[11px]">
-              <li>Store A · candles · Wick</li>
-              <li>Store B · personalized gifts · Gift</li>
-              <li>Store C · wall art · Frame</li>
+              <li>Long-form scripts · Wick</li>
+              <li>Shorts · Gift</li>
+              <li>Cuts for the Edit Bay · Frame</li>
             </ul>
           )}
         </Section>

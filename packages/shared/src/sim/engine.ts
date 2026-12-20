@@ -78,7 +78,7 @@ export interface SimOptions {
    */
   mockProviders?: boolean;
   /**
-   * Crew on autopilot invent ambient tasks ("Label: lavender candle") so the station looks busy
+   * Crew on autopilot invent ambient tasks ("Hook: octopus hearts") so the station looks busy
    * (the default, for the client's offline mode and the seeded tests). Production turns it off:
    * crew without real work stand easy, and no invented task reaches the board (D-046).
    */
@@ -192,13 +192,13 @@ const BRIDGE = "bridge";
 /** Short exchanges for crew banter: an opener and a reply. */
 const BANTER: readonly (readonly [string, string])[] = [
   ["Is the coffee real or generated?", "Upscaled from a 64-pixel bean."],
-  ["Lens sent my mug back again.", "Mine too. Halo on the left, apparently."],
-  ["How many tags is that now?", "Thirteen. Always thirteen."],
+  ["Lens sent my script back again.", "Mine too. 'Unsourced claim', apparently."],
+  ["How many takes was that?", "One. The voice never flubs."],
   ["Did WARDEN sleep last night?", "WARDEN doesn't sleep. WARDEN plans."],
   ["The free tier ran dry again.", "Then we draw the scenes ourselves."],
-  ["Wall art is selling.", "Of course it is. Calm sells."],
-  ["Who keeps naming icons 'Shape 7'?", "Lens, when the sheet is blurry."],
-  ["Any orders overnight?", "Only simulated ones. Patience."],
+  ["How are the views today?", "Single digits. It's a start."],
+  ["Who left a frozen frame in?", "Not me. Lens caught it anyway."],
+  ["Any comments overnight?", "One. It said 'first'."],
   ["Is it a rate limit or a break?", "Can't it be both?"],
   ["Ledger says we're at 0.0000001% of a trillion.", "That's not nothing."],
 ];

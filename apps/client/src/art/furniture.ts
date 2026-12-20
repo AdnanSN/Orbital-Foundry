@@ -45,23 +45,28 @@ function keyboard(p: Pen, x: number): void {
 
 function deskItem(p: Pen, variant: string | undefined, th: Theme): void {
   switch (variant) {
-    case "candles":
-      p.box(4, 4, 7, 7, "#e9dcc4", MAT.outline);
-      p.rect(5, 6, 5, 2, th.accent);
-      p.vline(7, 2, 2, MAT.outline);
-      p.px(7, 1, "#ffcf5a").px(7, 0, "#fff3b0");
+    case "script":
+      // A long-form script in a binder clip, with a pen beside it.
+      p.box(3, 2, 9, 8, "#d9e1ee", MAT.outline);
+      p.box(2, 3, 9, 8, MAT.white, MAT.outline);
+      p.rect(4, 1, 5, 2, MAT.metalDark);
+      p.hline(3, 5, 6, "#b9c2d6").hline(3, 7, 7, "#b9c2d6").hline(3, 9, 5, "#b9c2d6");
+      p.hline(11, 10, 3, th.accent).px(14, 10, MAT.outline);
       break;
-    case "gifts":
-      p.box(3, 4, 9, 7, "#c9487a", MAT.outline);
-      p.vline(7, 4, 7, "#7fe0c2");
-      p.hline(3, 7, 9, "#7fe0c2");
-      p.px(6, 3, "#7fe0c2").px(8, 3, "#7fe0c2");
+    case "phone":
+      // A phone on a stand, playing a vertical short with a caption.
+      p.box(5, 0, 6, 10, MAT.metalDark, MAT.outline);
+      p.rect(6, 1, 4, 8, "#c9487a");
+      p.px(7, 3, "#7fe0c2").px(7, 4, "#7fe0c2").px(8, 4, "#7fe0c2").px(7, 5, "#7fe0c2");
+      p.hline(7, 7, 2, MAT.white);
+      p.rect(4, 10, 8, 1, MAT.metal);
       break;
-    case "wallart":
-      p.box(2, 1, 11, 9, "#d8c08a", MAT.outline);
-      p.rect(3, 2, 9, 7, "#2a2f55");
-      p.disc(9, 4, 1, "#ffd166");
-      p.hline(3, 7, 9, "#5c4d8a").hline(4, 6, 4, "#5c4d8a");
+    case "clapper":
+      // A clapperboard: the editor's desk.
+      p.box(3, 5, 10, 6, "#26232e", MAT.outline);
+      p.box(3, 2, 10, 3, "#26232e", MAT.outline);
+      p.rect(4, 3, 2, 1, MAT.white).rect(7, 3, 2, 1, MAT.white).rect(10, 3, 2, 1, MAT.white);
+      p.hline(4, 7, 6, "#b9c2d6").hline(4, 9, 4, "#b9c2d6");
       break;
     default:
       p.box(2, 5, 8, 6, MAT.white, MAT.outline);

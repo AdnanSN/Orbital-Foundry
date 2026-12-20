@@ -24,9 +24,9 @@ const hire: CrewMember = {
   id: "nova",
   name: "Nova",
   role: "operator",
-  title: "Store operator",
+  title: "Scriptwriter",
   room: "factory-1",
-  job: "Runs a fourth store",
+  job: "Writes a third format",
   tiers: ["creative", "image"],
   workstations: [],
   look: {
@@ -222,7 +222,7 @@ describe("crew banter", () => {
     const lines = said(chatty).map((e) => e.text);
     expect(
       lines.some((t) =>
-        /coffee|tags|WARDEN|Lens|free tier|Wall art|icons|orders|rate limit|trillion/i.test(t),
+        /coffee|takes|WARDEN|Lens|free tier|views|frozen|comments|rate limit|trillion/i.test(t),
       ),
     ).toBe(true);
     expect(

@@ -1445,3 +1445,8 @@ source, are in `docs/STUDIO-RESEARCH.md` §9.
     setup, costs, the architecture and the backlog.
   - A scan of every commit on every branch found no keys or tokens before anything was pushed.
   - The status table shows Stages 15 to 20 as built, as their ticked boxes already did.
+  - Mock mode now shows the studio instead of the Etsy shops: crew titles (long-form writer,
+    shorts writer, video editor), tasks and speech bubbles drawn from the two channel niches,
+    café banter, the Bridge's objectives, and a script, a phone and a clapperboard on the Writers'
+    Room desks. New installs seed the same titles; a running station keeps its saved crew. The
+    README media were re-captured.
