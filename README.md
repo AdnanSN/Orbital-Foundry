@@ -88,22 +88,20 @@ whole station, and click anyone to read their mind.
 
 ```mermaid
 flowchart TB
-    subgraph make[" "]
+    subgraph make["🛠️ Make"]
         direction LR
-        T["🔭 Trend Lab<br/>Scout scores ideas<br/>from real signals"] --> W["✍️ Writers' Room<br/>research with sources,<br/>script, hook, shot list"]
+        T["🔭 Trend Lab<br/>scored ideas"] --> W["✍️ Writers' Room<br/>a sourced script"]
         W --> A1{{"✅ You approve<br/>the script"}}
-        A1 --> E["🎬 Edit Bay<br/>voice, footage, captions,<br/>music, thumbnail"]
+        A1 --> E["🎬 Edit Bay<br/>the finished video"]
     end
-    subgraph ship[" "]
+    subgraph ship["🚀 Ship"]
         direction LR
-        S["🔍 Screening Room<br/>file QA, IP screen,<br/>AI disclosure"] --> A2{{"✅ You approve the cut<br/>and the post plan"}}
-        A2 --> U["📡 Uplink<br/>YouTube, TikTok,<br/>Instagram"]
-        U --> V["📊 Vault<br/>stats, costs,<br/>weekly retro"]
+        S["🔍 Screening Room<br/>QA and policy checks"] --> A2{{"✅ You approve<br/>the cut and post plan"}}
+        A2 --> U["📡 Uplink<br/>YouTube, TikTok, Instagram"]
+        U --> V["📊 Vault<br/>stats and the weekly retro"]
     end
-    E --> S
-    V -. "the retro tunes how ideas are scored" .-> T
-    style make fill:none,stroke:none
-    style ship fill:none,stroke:none
+    make --> ship
+    ship -. "the retro tunes the next ideas" .-> make
 ```
 
 1. **Trend Lab.** Scout pulls Google Trends, Wikipedia's most-read articles and YouTube's
