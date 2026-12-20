@@ -25,6 +25,9 @@ export const ROLE_LINES: Record<string, RoleLines> = {
       "diamond rain",
       "fast radio bursts",
       "Saturn's hexagon",
+      "blue jets",
+      "brinicles",
+      "zombie stars",
     ],
     work: [
       "Reading Google Trends…",
@@ -34,6 +37,8 @@ export const ROLE_LINES: Record<string, RoleLines> = {
       "Scoring 12 ideas…",
       "Too crowded. Next!",
       "Does it fit the niche?",
+      "Checking retention curve…",
+      "Strong curiosity gap.",
     ],
   },
   wick: {
@@ -45,6 +50,9 @@ export const ROLE_LINES: Record<string, RoleLines> = {
       "life on Europa",
       "the Wow! signal",
       "the deepest hole",
+      "the Pale Blue Dot",
+      "the Bootes Void",
+      "the Chicxulub impact",
     ],
     work: [
       "Citing every source…",
@@ -54,6 +62,8 @@ export const ROLE_LINES: Record<string, RoleLines> = {
       "Cutting the filler…",
       "Title under 60 chars…",
       "Checking the brief…",
+      "Tightening the reveal…",
+      "Double-checking dates…",
     ],
   },
   gift: {
@@ -65,6 +75,9 @@ export const ROLE_LINES: Record<string, RoleLines> = {
       "the loudest sound",
       "moonquakes",
       "Blood Falls",
+      "starquakes",
+      "ice volcanoes",
+      "cosmic voids",
     ],
     work: [
       "Hook in 2 seconds…",
@@ -73,6 +86,8 @@ export const ROLE_LINES: Record<string, RoleLines> = {
       "Loop the last line…",
       "Reading it aloud…",
       "Plain words only.",
+      "Trimming to 38s…",
+      "Sharp opening frame!",
     ],
   },
   frame: {
@@ -102,6 +117,8 @@ export const ROLE_LINES: Record<string, RoleLines> = {
       "A DAY = 243 DAYS",
       "FLOATING LIGHTNING",
       "STILL CALLING HOME",
+      "ICE VOLCANOES?!",
+      "SPACE IS SILENT",
     ],
     work: [
       "Text: 4 words max.",
@@ -140,6 +157,8 @@ export const ROLE_LINES: Record<string, RoleLines> = {
       "Watch time: +12%",
       "Calls used: 412 / 2,000",
       "Retention by second…",
+      "CTR up 1.4% today.",
+      "AVD looking steady.",
     ],
   },
 };
